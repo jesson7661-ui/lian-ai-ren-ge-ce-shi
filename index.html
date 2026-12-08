@@ -96,6 +96,7 @@ border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 14px 0 0; line
 }
 .gate-error.show { display: block; }
 .gate-card .btn-primary { margin-top: 16px; }
+.gate-hint { color: var(--ink-3); font-size: 12.5px; margin: 10px 0 0; line-height: 1.5; }
 .gate-note { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 16px; }
 
 /* ---------- intro ---------- */
@@ -227,6 +228,8 @@ padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow);
 .match-box.m-name { font-weight: 700; font-size: 16.5px; margin-bottom: 3px;}
 .match-box p { margin: 0;}
 .actions { display: grid; gap: 11px; margin-top: 22px;}
+.actions-row { display: flex; flex-wrap: wrap; gap: 11px; }
+.actions-row .btn-ghost { flex: 1 1 230px; width: auto; }
 .btn-ghost {
 width: 100%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
 border-radius: 13px; padding: 13px 18px; font-size: 15.5px; font-weight: 700;
@@ -258,6 +261,7 @@ footer { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top:
 <p class="gate-desc">请输入购买后收到的口令</p>
 <form id="gateForm" autocomplete="off">
 <input class="gate-input" id="gateInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="请输入口令" aria-label="请输入口令" />
+<p class="gate-hint">口令在购买后的自动发货里，输对就能测啦</p>
 <p class="gate-error" id="gateError" role="alert">口令不对，请核对购买后收到的口令</p>
 <button class="btn-primary" id="btnGate" type="submit">进入测试</button>
 </form>
@@ -385,10 +389,16 @@ footer { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top:
 
 <div class="actions">
 <button class="btn-primary" id="btnCard">保存结果卡片</button>
+<div class="actions-row">
 <button class="btn-ghost" id="btnCopy">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
 复制结果文案，发给 TA 测一测
 </button>
+<button class="btn-ghost" id="btnShare">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+复制分享文案
+</button>
+</div>
 <button class="btn-ghost" id="btnRestart">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
 重新测试
@@ -791,6 +801,16 @@ if (!resultType) return;
 var ty = TYPES[resultType];
 var text = "我的恋爱人格是——" + ty.tagline + "。标签：" + ty.tags.join("、") + "。最适合我的另一半是。你也来测测你的恋爱人格是哪一种？";
 function done() { toast("结果文案已复制，快发给 TA 一起测");}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done();});
+} else { fallbackCopy(text); done();}
+});
+
+$("btnShare").addEventListener("click", function () {
+if (!resultType) return;
+var ty = TYPES[resultType];
+var text = "我是【" + ty.name + "】！测测你的恋爱人格是哪一种👉 https://lianairengeceshi-10p3948q.maozi.io/";
+function done() { toast("分享文案已复制，快发给朋友一起测");}
 if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done();});
 } else { fallbackCopy(text); done();}

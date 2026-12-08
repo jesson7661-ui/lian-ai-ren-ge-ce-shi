@@ -73,6 +73,7 @@
       }
       .gate-input:focus { outline: none; border-color: var(--accent); }
       .gate-input::placeholder { letter-spacing: normal; font-weight: 500; font-size: 15.5px; color: var(--ink-soft); }
+      .gate-hint { color: var(--ink-soft); font-size: 13px; margin: 0; }
       .gate-err { display: none; color: #d93b2b; font-size: 14px; font-weight: 600; margin: 2px 0 0; }
       .gate-err.show { display: block; }
       @media (prefers-color-scheme: dark) { .gate-err { color: #ff8a75; } }
@@ -200,6 +201,7 @@
           <form class="gate-form" id="gate-form" novalidate>
             <input class="gate-input" id="gate-input" type="text" inputmode="numeric" autocomplete="off"
               placeholder="请输入口令" aria-label="口令" />
+            <p class="gate-hint">口令在购买后的自动发货里，输对就能测啦</p>
             <p class="gate-err" id="gate-err">口令不对，请核对购买后收到的口令</p>
             <button class="btn btn-main" type="submit">进入测试</button>
           </form>
@@ -275,6 +277,7 @@
         <div class="actions">
           <button class="btn btn-main" id="btn-card">生成结果卡片</button>
           <button class="btn btn-ghost" id="btn-copy">复制结果文案</button>
+          <button class="btn btn-ghost" id="btn-share">复制分享文案</button>
           <button class="btn btn-ghost" id="btn-restart">重新测试</button>
         </div>
         <div class="copy-fallback" id="copy-fallback">
@@ -740,6 +743,26 @@ toast('结果文案已复制，去分享给朋友吧');
 } else fallback();
 }
 
+/* ============ 复制分享文案 ============ */
+function shareText() {
+var t = TYPES[resultKey];
+return '我家宝贝是【' + t.name + '】！你家宝贝是哪种性格？👉 https://lianairengeceshi-10p3948q.maozi.io/pet/';
+}
+function copyShare() {
+var text = shareText();
+function fallback() {
+$('copy-text').value = text;
+$('copy-fallback').classList.add('show');
+$('copy-text').select();
+toast('已为你准备好文案，长按复制');
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+toast('分享文案已复制，发给朋友一起测吧');
+}, fallback);
+} else fallback();
+}
+
 /* ============ 口令验证 ============ */
 var GATE_KEY = 'pet-test-unlocked';
 var GATE_CODE = '2684';
@@ -795,6 +818,7 @@ if (current > 0) { current--; renderQuestion();}
 });
 $('btn-card').addEventListener('click', drawCard);
 $('btn-copy').addEventListener('click', copyResult);
+$('btn-share').addEventListener('click', copyShare);
 $('btn-restart').addEventListener('click', function () {
 current = 0; answers = []; resultKey = null; resultScores = null;
 showScreen('screen-home');

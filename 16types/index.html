@@ -111,6 +111,7 @@ canvas#cardCanvas{width:100%;height:auto;border-radius:16px;border:1px solid var
 <div class="card">
 <label for="pinInput" style="display:block;font-size:14px;font-weight:700;margin-bottom:10px">输入口令</label>
 <input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12" placeholder="请输入口令">
+<p style="text-align:center;font-size:13px;color:var(--muted);margin:10px 0 0">口令在购买后的自动发货里，输对就能测啦</p>
 <p class="gate-err" id="gateErr">口令不对，请核对购买后收到的口令</p>
 <button class="btn btn-primary" id="gateBtn" style="margin-top:16px">进入测试 →</button>
 <p style="text-align:center;font-size:12px;color:var(--muted);margin:12px 0 0">口令在购买后的自动发货消息里，输对一次后本设备免输</p>
@@ -192,7 +193,8 @@ canvas#cardCanvas{width:100%;height:auto;border-radius:16px;border:1px solid var
 <div class="btn-row">
 <button class="btn btn-primary full" id="genCardBtn">🖼️ 生成结果卡片图</button>
 <button class="btn btn-soft" id="copyBtn">📋 复制结果文案</button>
-<button class="btn btn-ghost" id="restartBtn">↺ 重新测试</button>
+<button class="btn btn-soft" id="shareBtn">🔗 复制分享文案</button>
+<button class="btn btn-ghost full" id="restartBtn">↺ 重新测试</button>
 </div>
 <div id="cardArea" class="hidden" style="margin-top:16px">
 <canvas id="cardCanvas" width="750" height="980"></canvas>
@@ -338,6 +340,13 @@ const r=window._result; if(!r) return;
 const text=`我的16型人格是${r.emoji}\n${r.desc}\n标签：${r.tags.join(' / ')}\n闪光点：${r.strengths.join('；')}\n最佳匹配：${r.match} · ${TYPES[r.match].name}\n—— 16型人格测试（仅供娱乐）`;
 try{await navigator.clipboard.writeText(text); toast('✅ 结果文案已复制，去粘贴分享吧')}catch(e){
 const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('✅ 结果文案已复制');
+}
+};
+$('shareBtn').onclick=async()=>{
+const r=window._result; if(!r) return;
+const text=`我是${r.name}（${r.code}）！你是哪一种16型人格？👉 https://lianairengeceshi-10p3948q.maozi.io/16types/`;
+try{await navigator.clipboard.writeText(text); toast('✅ 分享文案已复制，去发给朋友吧')}catch(e){
+const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('✅ 分享文案已复制，去发给朋友吧');
 }
 };
 function wrapText(ctx,text,x,y,maxW,lineH,maxLines){
