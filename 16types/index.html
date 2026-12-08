@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>16型人格测试</title>
+<style>
+:root{
+--bg:#f6f7fb; --card:#ffffff; --ink:#191a2e; --muted:#6b6f85; --line:#e6e7f0;
+--brand:#6c4ce0; --brand2:#ff6b8a; --accent:#ffb020;
+--radius:20px;
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#12121e; --card:#1c1d2e; --ink:#f1f1f8; --muted:#a2a5bb; --line:#2c2e44;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--brand)}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 40px}
+.hero{padding:28px 0 8px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#efeaff;color:#5a3fd1;border:1px solid #ddd0ff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+@media(prefers-color-scheme:dark){.badge{background:#2a2350;color:#c9bcff;border-color:#3d3480}}
+.hero h1{font-size:36px;line-height:1.15;margin:16px 0 10px;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:16px;margin:0 auto;max-width:520px}
+.stats{display:flex;gap:10px;justify-content:center;margin:20px 0 6px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:96px}
+.stat b{display:block;font-size:18px;line-height:1}
+.stat span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:16px}
+.btn{appearance:none;border:0;cursor:pointer;min-height:48px;padding:0 22px;border-radius:999px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(108,76,224,.28)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn-soft{background:#f0efff;color:var(--brand)}
+@media(prefers-color-scheme:dark){.btn-soft{background:#26224a}}
+.btn-row{display:grid;gap:10px;margin-top:14px}
+@media(min-width:520px){.btn-row{grid-template-columns:1fr 1fr}.btn-row.full{grid-column:1/-1}}
+.progress-wrap{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.progress{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width.3s;width:0%}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+.qtitle{font-size:21px;line-height:1.4;margin:14px 0 16px;font-weight:800}
+.opts{display:grid;gap:12px}
+.opt{width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:56px}
+.opt:active,.opt.selected{border-color:var(--brand);background:#f4f1ff}
+@media(prefers-color-scheme:dark){.opt.selected{background:#252244}}
+.opt-letter{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.opt.selected.opt-letter{background:var(--brand);color:#fff;border-color:var(--brand)}
+.opt-text{font-size:16px;line-height:1.5;padding-top:3px}
+.navrow{display:flex;gap:10px;margin-top:16px}
+.navrow button{flex:1}
+.hidden{display:none!important}
+.type-hero{text-align:center;padding:8px 0 4px}
+.type-code{font-size:13px;letter-spacing:.18em;font-weight:800;color:var(--brand);text-transform:uppercase}
+.type-name{font-size:32px;font-weight:900;line-height:1.1;margin:6px 0 8px}
+.type-emoji{font-size:52px;line-height:1}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.tag{background:#fff3d6;color:#7a5200;border:1px solid #ffe1a0;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
+@media(prefers-color-scheme:dark){.tag{background:#3a2e0a;color:#ffd97a;border-color:#5a4a12}}
+.desc{color:var(--muted);font-size:16px;text-align:left}
+.dim{margin:12px 0}
+.dim-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.grid2{display:grid;gap:14px}
+@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.box h3{margin:0 0 8px;font-size:16px}
+.box ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.box ul li{margin:4px 0}
+.match{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff7e6,#ffeef3);border:1px solid #ffe0b3;border-radius:16px;padding:14px}
+@media(prefers-color-scheme:dark){.match{background:#2a2233;border-color:#4a3550}}
+.match b{font-size:17px}
+.alltypes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(min-width:560px){.alltypes{grid-template-columns:repeat(4,1fr)}}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.mini.code{font-weight:900;letter-spacing:.06em}
+.mini.name{font-size:13px;color:var(--muted)}
+footer{ text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:28px 16px 10px;max-width:680px;margin:0 auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#191a2e;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+canvas#cardCanvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:center}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px}
+.how b{display:block;font-size:20px}
+.how span{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="badge">✦ 16 道生活情境题 · 约 3 分钟</div>
+<h1>你是哪一种<br><span>16 型人格？</span></h1>
+<p>没有对错，只有偏好。凭第一直觉选最像你的那一项，看看你的人格画像、闪光点和最佳拍档。</p>
+<div class="stats">
+<div class="stat"><b>16</b><span>道题目</span></div>
+<div class="stat"><b>4</b><span>个维度</span></div>
+<div class="stat"><b>16</b><span>种结果</span></div>
+</div>
+</header>
+
+<!-- START -->
+<section id="view-start">
+<div class="card">
+<h2 style="margin:0 0 6px;font-size:20px">开始之前</h2>
+<p style="color:var(--muted);margin:0;font-size:15px">题目都是日常小场景：周末怎么过、旅行怎么做、和朋友吵架怎么办……选“你实际上会怎么做”，不要选“你觉得应该怎么做”，结果会更像你。</p>
+<div class="how">
+<div><b>💬</b><span>凭直觉选</span></div>
+<div><b>🎯</b><span>4 维度计分</span></div>
+<div><b>🖼️</b><span>生成结果卡</span></div>
+</div>
+<button class="btn btn-primary" id="startBtn" style="margin-top:18px">开始测试 →</button>
+<p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0">无需登录 · 答案只在本页计算，不上传</p>
+</div>
+
+<div class="card">
+<h3 style="margin:0;font-size:17px">16 种人格一览</h3>
+<p style="color:var(--muted);font-size:13px;margin:4px 0 0">先眼熟一下，测完再回来对一对朋友是哪型。</p>
+<div class="alltypes" id="allTypes"></div>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="view-quiz" class="hidden">
+<div class="card">
+<div class="qmeta"><span id="qCount">第 1 / 16 题</span><span id="qDim">能量来源</span></div>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<div class="qtitle" id="qTitle"></div>
+<div class="opts" id="opts"></div>
+<div class="navrow">
+<button class="btn btn-ghost" id="backBtn">← 上一题</button>
+<button class="btn btn-soft" id="hintBtn">凭第一感觉选就好</button>
+</div>
+</div>
+</section>
+
+<!-- RESULT -->
+<section id="view-result" class="hidden">
+<div class="card">
+<div class="type-hero">
+<div class="type-emoji" id="rEmoji">🌿</div>
+<div class="type-code" id="rCode">INFP</div>
+<div class="type-name" id="rName">梦境诗人</div>
+<div class="tags" id="rTags"></div>
+<p class="desc" id="rDesc"></p>
+</div>
+
+<div style="margin-top:18px">
+<h3 style="margin:0 0 4px;font-size:16px">你的四维倾向</h3>
+<div id="dims"></div>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+<div class="box"><h3>✨ 闪光点</h3><ul id="rStrengths"></ul></div>
+<div class="box"><h3>⚠️ 容易踩的坑</h3><ul id="rPitfalls"></ul></div>
+</div>
+
+<div class="match" style="margin-top:14px">
+<div style="font-size:28px">💞</div>
+<div><div style="font-size:12px;font-weight:700;color:#8a6d00;letter-spacing:.08em">最佳匹配</div><b id="rMatch"></b><div id="rMatchDesc" style="font-size:13px;color:var(--muted)"></div></div>
+</div>
+
+<div class="btn-row">
+<button class="btn btn-primary full" id="genCardBtn">🖼️ 生成结果卡片图</button>
+<button class="btn btn-soft" id="copyBtn">📋 复制结果文案</button>
+<button class="btn btn-ghost" id="restartBtn">↺ 重新测试</button>
+</div>
+<div id="cardArea" class="hidden" style="margin-top:16px">
+<canvas id="cardCanvas" width="750" height="980"></canvas>
+<p style="font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0">长按图片或点击下方按钮保存，发给朋友一起测</p>
+<a id="downloadLink" class="btn btn-primary" style="margin-top:10px;text-decoration:none" download="我的16型人格结果.png">⬇️ 下载结果卡片</a>
+</div>
+</div>
+</section>
+</div>
+
+<footer>
+本测试为原创娱乐小测试，题目与解析均为原创编写，不代表任何官方机构。<br>
+仅供娱乐与自我探索参考，非专业心理评估，不能作为诊断、招聘或升学依据。<br>
+人格没有好坏之分，结果不像你也很正常 —— 开心最重要。
+</footer>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const QUESTIONS=[
+{dim:"EI",dimName:"能量来源",q:"周末终于空出来一整天，你更想怎么过？",a:{t:"约三五好友出门逛吃、聊天、热闹一下",v:"E"},b:{t:"一个人在家看书、追剧、发呆，慢慢充电",v:"I"}},
+{dim:"SN",dimName:"信息偏好",q:"接手一个新任务时，你的第一步通常是？",a:{t:"先看已有资料和具体细节，摸清现状再动手",v:"S"},b:{t:"先想它最终能做成什么样，有哪些新可能性",v:"N"}},
+{dim:"TF",dimName:"决策方式",q:"和朋友意见不合、快要争起来时，你更倾向？",a:{t:"先讲道理，把逻辑和事实捋清楚",v:"T"},b:{t:"先照顾感受，别因为一件事伤了和气",v:"F"}},
+{dim:"JP",dimName:"生活节奏",q:"出门旅行前，你的状态更像哪一种？",a:{t:"提前列好行程、订好票，照着走最安心",v:"J"},b:{t:"有个大方向就行，到那儿再随机应变",v:"P"}},
+{dim:"EI",dimName:"能量来源",q:"在一场聚会上，你通常是？",a:{t:"主动找人聊天，很快就能和陌生人聊起来",v:"E"},b:{t:"更喜欢和熟人待在小圈子里深聊",v:"I"}},
+{dim:"SN",dimName:"信息偏好",q:"学一个新技能时，你更喜欢哪种方式？",a:{t:"跟着步骤一步步练，手上出活最踏实",v:"S"},b:{t:"先搞懂背后的原理和整体框架，再上手",v:"N"}},
+{dim:"TF",dimName:"决策方式",q:"做一个重要决定时，你更相信？",a:{t:"客观分析利弊，选最合理的那个",v:"T"},b:{t:"内心感受和价值观，选最不后悔的那个",v:"F"}},
+{dim:"JP",dimName:"生活节奏",q:"你的桌面和手机相册，通常是？",a:{t:"分门别类，找东西一秒就能定位",v:"J"},b:{t:"看起来有点乱，但我自己总能找到",v:"P"}},
+{dim:"EI",dimName:"能量来源",q:"忙碌了一整天，怎么恢复最快？",a:{t:"和朋友吃个饭聊聊天，越聊越有劲",v:"E"},b:{t:"独处一会儿，不说话才能慢慢回血",v:"I"}},
+{dim:"SN",dimName:"信息偏好",q:"听别人讲一件事时，你会先注意到？",a:{t:"具体的事实和细节，对不对得上",v:"S"},b:{t:"这件事背后暗示了什么趋势或含义",v:"N"}},
+{dim:"TF",dimName:"决策方式",q:"团队里有人拖了进度，你会怎么做？",a:{t:"直接指出问题，推动大家把事做完",v:"T"},b:{t:"先私下关心一下，是不是遇到难处了",v:"F"}},
+{dim:"JP",dimName:"生活节奏",q:"面对截止日期，你通常是？",a:{t:"提前完工，留出余量才安心",v:"J"},b:{t:"最后关头灵感最旺，压线完成也 OK",v:"P"}},
+{dim:"EI",dimName:"能量来源",q:"脑子里冒出一个新想法时，你会？",a:{t:"马上说出来，边说边想，越说越清楚",v:"E"},b:{t:"先在心里想透彻了，再开口分享",v:"I"}},
+{dim:"SN",dimName:"信息偏好",q:"你更欣赏哪一种人？",a:{t:"脚踏实地、能把小事做到极致的人",v:"S"},b:{t:"脑洞很大、总能想出新点子的人",v:"N"}},
+{dim:"TF",dimName:"决策方式",q:"评价一件事做得好不好，你更看重？",a:{t:"结果和效率，到底达没达到标准",v:"T"},b:{t:"过程中的感受，大家配合得开不开心",v:"F"}},
+{dim:"JP",dimName:"生活节奏",q:"计划被突然打乱时，你的第一反应是？",a:{t:"有点烦，赶紧重新排一个新计划",v:"J"},b:{t:"没关系，正好看看有没有新机会",v:"P"}},
+];
+
+const TYPES={
+INTJ:{name:"策略织网者",emoji:"♟️",color:"#6c4ce0",tags:["长远眼光","独立思考","目标感强"],desc:"你习惯站在高处看全局，做事前先在脑子里推演好几步。比起热闹，你更享受把复杂问题拆解、布局、逐个击破的成就感。外表冷静，内心其实有一套很坚定的长期计划。",strengths:["擅长做长期规划，想到别人没想到的后手","学习能力强，钻研起来能沉下心","不随大流，有自己的判断标准"],pitfalls:["容易想太多、做太少，完美主义拖延启动","不擅长表达情绪，常被误会成高冷","对低效和反复沟通耐心不足"],match:"ENFP",matchDesc:"你的缜密配上对方的热情，一个负责布局，一个负责点燃气氛。"},
+INTP:{name:"灵感解谜者",emoji:"🧩",color:"#7c5ce0",tags:["好奇心旺盛","逻辑缜密","脑洞清奇"],desc:"世界在你眼里像一道道有趣的谜题。你喜欢追问“为什么”，对新概念、新理论毫无抵抗力。社交不是你的主场，但聊到感兴趣的话题，你能滔滔不绝一整晚。",strengths:["拆解问题一针见血，总能找到关键漏洞","创意源源不断，视角常常出人意料","情绪稳定，不容易被外界带节奏"],pitfalls:["兴趣来得快去得也快，容易半途而废","想通了就懒得执行，落地是短板","不爱处理人情世故和重复琐事"],match:"ENTJ",matchDesc:"你出想法，对方抓落地，天马行空也有人帮你变成现实。"},
+ENTJ:{name:"破局领航者",emoji:"🧭",color:"#e04c6c",tags:["果断干练","天生领导力","结果导向"],desc:"你走路带风，做事讲效率。遇到混乱局面，你的第一反应不是抱怨，而是站出来分工、定目标、带大家往前冲。你享受把一件事从0做到1、再做到优秀的过程。",strengths:["决策快、执行力强，关键时刻靠得住","擅长调动资源和组织团队","目标清晰，不轻易被困难吓退"],pitfalls:["节奏太快，容易忽略队友的感受","对自己和别人要求都偏高","忙起来容易忘了休息和生活"],match:"INFP",matchDesc:"你的强势需要柔软来中和，对方的细腻能提醒你慢下来感受生活。"},
+ENTP:{name:"点子风暴家",emoji:"💡",color:"#ff6b35",tags:["反应极快","爱抬杠","点子王"],desc:"你的脑子像永不停歇的弹幕机，总能从奇怪的角度切入问题。无聊是你最大的敌人，新鲜、挑战、辩论都能让你眼睛发亮。你不是故意唱反调，只是真的忍不住想一想“如果反过来呢？”。",strengths:["临场反应快，越是难题越兴奋","说服力强，擅长打开新局面","适应力超强，换环境也不慌"],pitfalls:["新鲜感一过就想换赛道，收尾能力弱","说话太直，辩赢了道理可能输了人心","同时开太多坑，精力容易分散"],match:"INFJ",matchDesc:"你负责天马行空，对方负责看透人心，聊起天来能聊到天亮。"},
+INFJ:{name:"静默共情者",emoji:"🌙",color:"#2a9d8f",tags:["洞察人心","安静温柔","理想主义"],desc:"你话不多，但观察力惊人，总能察觉别人没说出口的情绪。你做事不只看眼前，更在意“这件事有没有意义”。你需要独处充电，也真心希望身边的人都能过得好。",strengths:["共情能力强，是朋友的情绪避风港","看人看事有远见，直觉往往很准","认定的事会默默坚持到底"],pitfalls:["容易把别人的情绪背到自己身上","想帮助所有人，最后累坏自己","不喜欢冲突，心里有话憋着不说"],match:"ENTP",matchDesc:"对方的鲜活和有趣，能把你从过度思考里拉出来透透气。"},
+INFP:{name:"梦境诗人",emoji:"🌿",color:"#43aa6b",tags:["内心丰富","真诚柔软","想象力强"],desc:"你心里住着一个小世界，装满了故事、音乐和没说出口的感受。你看起来好相处，内心却有非常坚定的价值底线——可以妥协很多事，但不会弄丢自己。",strengths:["创意和文字表达常常自带感染力","真诚待人，朋友觉得和你相处很舒服","对热爱的事有超乎想象的韧性"],pitfalls:["容易内耗，一句无心的话能想很久","逃避冲突和现实压力，拖延做决定","理想太高时，容易对现实失望"],match:"ENTJ",matchDesc:"对方的果断能推你一把，把脑海里的美好想法真正做出来。"},
+ENFJ:{name:"暖光组织者",emoji:"☀️",color:"#f4a261",tags:["热心肠","组织力强","感染力强"],desc:"你天生自带“大家长”气质：聚会你张罗，朋友难过你第一个发现，团队散了你想办法凝聚起来。看到身边人变好，你比自己成功还开心。",strengths:["擅长鼓励和带动别人，团队黏合剂","责任心强，答应的事一定做到","沟通温暖，很少让人下不来台"],pitfalls:["太在意别人评价，容易委屈自己","总想照顾所有人，忘了留时间给自己","不擅长拒绝，活越揽越多"],match:"INFP",matchDesc:"你照亮对方，对方理解你，彼此都是对方最安心的听众。"},
+ENFP:{name:"快乐传染源",emoji:"🎈",color:"#ff6b8a",tags:["热情洋溢","好奇宝宝","人缘超好"],desc:"你出现的地方，气氛很难冷下来。你对人、对新事物都充满好奇，想法一个接一个。虽然有时三分钟热度，但你对生活的热爱是真的能感染一屋子人。",strengths:["点子多、行动快，想到就去试","真诚热情，认识新朋友毫不费力","抗压方式独特，低谷也能找乐子"],pitfalls:["注意力容易跑偏，收尾全靠意志力","情绪来得快，决定有时太冲动","讨厌重复和束缚，讨厌被管着"],match:"INTJ",matchDesc:"你的热情配上对方的规划，快乐也能有章法地落地。"},
+ISTJ:{name:"秩序守望者",emoji:"📏",color:"#4361ee",tags:["靠谱踏实","条理清晰","说到做到"],desc:"你是那种“交给他就放心了”的人。做事有计划、守规则、重承诺，不喜欢花里胡哨，更相信一步一个脚印。你的靠谱不张扬，但时间久了谁都离不开。",strengths:["执行力和稳定性一流，极少掉链子","记忆细节好，擅长把流程理顺","情绪稳定，是团队的压舱石"],pitfalls:["不太喜欢突然变化，需要时间适应","闷头做事，不擅长表达功劳和感受","有时太较真，容易显得不够灵活"],match:"ESFP",matchDesc:"对方的活泼能给你的生活加点糖，你的稳定是对方最安心的港湾。"},
+ISFJ:{name:"温柔后盾",emoji:"🫶",color:"#5aa9e6",tags:["细心体贴","默默付出","记忆力好"],desc:"你不抢风头，却总在别人需要时刚好出现。谁的生日、谁不吃香菜、谁最近心情不好，你都悄悄记在心里。你的好不是说出来的，是做出来的。",strengths:["照顾人细致入微，让人很有安全感","做事认真负责，细节很少出错","脾气好、包容度高，相处零压力"],pitfalls:["不擅长拒绝，累了也硬撑","付出太多不说，容易心里不平衡","害怕改变和冲突，委屈常往肚里咽"],match:"ESTP",matchDesc:"对方带你体验新鲜刺激，你给对方一个永远温暖的后方。"},
+ESTJ:{name:"效率掌舵人",emoji:"⚙️",color:"#3a86ff",tags:["雷厉风行","组织高手","直来直去"],desc:"你信奉“能落地的才是好方案”。天生擅长把人、事、时间安排得明明白白，团队有你在，基本不会乱套。你说话直、做事快，是典型的实干派。",strengths:["管理和执行能力强，天生的组织者","做事有标准、有交代，效率拉满","遇事不慌，能快速拍板推进"],pitfalls:["有时太强势，忽略不同意见","对“慢”和“乱”的容忍度较低","忙于做事，容易忽略情感表达"],match:"ISFP",matchDesc:"对方的松弛感能让你紧绷的神经放松下来，刚柔正好互补。"},
+ESFJ:{name:"热心联结者",emoji:"🤝",color:"#ff8fa3",tags:["热心周到","气氛担当","重感情"],desc:"你是朋友圈里的“万能胶”：谁有事你都愿意搭把手，聚会冷场你负责热场。你很在意人与人之间的连接，被需要、被认可会让你特别有动力。",strengths:["人际交往能力强，到哪都吃得开","热心负责，集体活动离不开你","察言观色，照顾大家的感受"],pitfalls:["太在乎别人看法，容易被评价左右心情","忙着照顾别人，自己的需求排最后","不喜欢被批评，听到重话会难过很久"],match:"ISTP",matchDesc:"你的热情温暖对方的冷静，对方的淡定也能稳住你的情绪。"},
+ISTP:{name:"冷静手艺人",emoji:"🔧",color:"#606c88",tags:["动手能力强","冷静沉着","独立自由"],desc:"你信奉“能动手就别吵吵”。对机械、工具、运动、一切能上手的东西有天然兴趣。平时话不多，关键时刻却总能冷静地把问题解决掉。",strengths:["动手和应变能力一流，越急越冷静","学东西靠实操，上手速度惊人","独立不黏人，给人省心又可靠的感觉"],pitfalls:["对无聊的社交和会议耐心为零","情绪表达少，亲近的人容易猜不透你","容易对重复事务失去兴趣"],match:"ESFJ",matchDesc:"对方的热心帮你处理人情往来，你的冷静是对方最稳的靠山。"},
+ISFP:{name:"自由感知者",emoji:"🎨",color:"#a06cd5",tags:["审美在线","随和松弛","感受细腻"],desc:"你活在当下，用五感认真体验生活：一顿好吃的、一首好听的歌、一个舒服的下午，都值得珍惜。你不争不抢，但心里对美和自由有自己的坚持。",strengths:["审美和品味好，擅长发现生活的小确幸","性格随和，和你相处没有压力","对喜欢的事能沉浸投入，做到很好"],pitfalls:["不喜欢被安排和催促，容易拖延","讨厌冲突，受委屈也懒得争辩","做决定太随心，长期规划偏弱"],match:"ESTJ",matchDesc:"对方帮你把生活安排得井井有条，你带对方学会享受当下。"},
+ESTP:{name:"行动探险家",emoji:"🏄",color:"#fb8500",tags:["胆大心细","行动派","魅力十足"],desc:"你的人生信条是“先做了再说”。哪里有热闹和挑战，哪里就有你。反应快、胆子大、会来事，天生适合在变化和人群中发光。",strengths:["行动力和临场发挥堪称一流","社交魅力强，很容易成为焦点","抗压能力好，天塌下来先想办法"],pitfalls:["耐心不足，讨厌冗长的理论和等待","有时冲动消费或冲动做决定","太爱刺激，平淡日子容易觉得无聊"],match:"ISFJ",matchDesc:"对方的温柔细心能接住你的横冲直撞，动静搭配刚刚好。"},
+ESFP:{name:"舞台发光体",emoji:"✨",color:"#ffbe0b",tags:["天生开心果","表现力强","活在当下"],desc:"你就是行走的快乐源泉，唱歌、跳舞、讲笑话，哪里都是你的舞台。你不喜欢把日子过得太严肃，认为开心和体验比什么都重要，朋友和你在一起很难不开心。",strengths:["感染力超强，自带快乐磁场","乐观豁达，烦恼很少过夜","对人真诚大方，朋友遍天下"],pitfalls:["注意力容易被好玩的事带跑","不喜欢提前规划，容易临时抱佛脚","情绪外露，开心难过都写在脸上"],match:"ISTJ",matchDesc:"对方的踏实给你安全感，你的快乐给对方的生活添满色彩。"},
+};
+
+let idx=0, answers=[];
+const $=id=>document.getElementById(id);
+const allTypesEl=$('allTypes');
+Object.entries(TYPES).forEach(([code,t])=>{
+const d=document.createElement('div');d.className='mini';d.innerHTML=`<div style="font-size:22px">${t.emoji}</div><div class="code" style="color:${t.color}">${code}</div><div class="name">${t.name}</div>`;allTypesEl.appendChild(d);
+});
+
+function show(view){['view-start','view-quiz','view-result'].forEach(v=>$(v).classList.add('hidden'));$(view).classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+$('startBtn').onclick=()=>{idx=0;answers=[];show('view-quiz');renderQ()};
+$('backBtn').onclick=()=>{if(idx>0){idx--;renderQ()}else{show('view-start')}};
+$('hintBtn').onclick=()=>toast('不用纠结，选第一眼更像你的 ✓');
+function renderQ(){
+const q=QUESTIONS[idx];
+$('qCount').textContent=`第 ${idx+1} / 16 题`;
+$('qDim').textContent=q.dimName;
+$('progress').style.width=((idx)/16*100)+'%';
+$('qTitle').textContent=q.q;
+const opts=$('opts');opts.innerHTML='';
+[['A',q.a],['B',q.b]].forEach(([L,o])=>{
+const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="opt-letter">${L}</span><span class="opt-text">${o.t}</span>`;
+b.onclick=()=>{answers[idx]=o.v;b.classList.add('selected');setTimeout(()=>{idx++; if(idx<QUESTIONS.length) renderQ(); else finish();},180)};
+opts.appendChild(b);
+});
+$('backBtn').textContent= idx===0? '← 返回首页': '← 上一题';
+}
+function finish(){
+$('progress').style.width='100%';
+const score={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+answers.forEach(v=>score[v]++);
+// tie-break: first answer in that dimension wins
+function pick(x,y,dim){ if(score[x]>score[y]) return x; if(score[y]>score[x]) return y; const first=QUESTIONS.findIndex((q,i)=>q.dim===dim); return answers[first]===x?x:y;}
+const code=pick('E','I','EI')+pick('S','N','SN')+pick('T','F','TF')+pick('J','P','JP');
+const t=TYPES[code];
+$('rEmoji').textContent=t.emoji; $('rCode').textContent=code; $('rName').textContent=t.name;
+$('rTags').innerHTML=t.tags.map(x=>`<span class="tag">${x}</span>`).join('');
+$('rDesc').textContent=t.desc;
+$('rStrengths').innerHTML=t.strengths.map(x=>`<li>${x}</li>`).join('');
+$('rPitfalls').innerHTML=t.pitfalls.map(x=>`<li>${x}</li>`).join('');
+const m=TYPES[t.match]; $('rMatch').textContent=`${t.match} · ${m.name}`; $('rMatchDesc').textContent=t.matchDesc;
+const dims=[
+['外向 E',score.E,'内向 I',score.I,'#6c4ce0'],
+['实感 S',score.S,'直觉 N',score.N,'#4361ee'],
+['理性 T',score.T,'感性 F',score.F,'#e04c6c'],
+['计划 J',score.J,'随性 P',score.P,'#fb8500'],
+];
+$('dims').innerHTML=dims.map(([ln,lv,rn,rv,c])=>{
+const total=lv+rv||1; const lp=Math.round(lv/total*100);
+return `<div class="dim"><div class="dim-label"><span>${ln} ${lp}%</span><span>${100-lp}% ${rn}</span></div><div class="bar"><i style="width:${lp}%;background:${c}"></i><i style="width:${100-lp}%;background:#c9cbd6"></i></div></div>`
+}).join('');
+window._result={code,...t};
+$('cardArea').classList.add('hidden');
+show('view-result');
+}
+$('restartBtn').onclick=()=>{idx=0;answers=[];show('view-start')};
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+$('copyBtn').onclick=async()=>{
+const r=window._result; if(!r) return;
+const text=`我的16型人格是${r.emoji}\n${r.desc}\n标签：${r.tags.join(' / ')}\n闪光点：${r.strengths.join('；')}\n最佳匹配：${r.match} · ${TYPES[r.match].name}\n—— 16型人格测试（仅供娱乐）`;
+try{await navigator.clipboard.writeText(text); toast('✅ 结果文案已复制，去粘贴分享吧')}catch(e){
+const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('✅ 结果文案已复制');
+}
+};
+function wrapText(ctx,text,x,y,maxW,lineH,maxLines){
+let line='',lines=[];
+for(const ch of text){ if(ctx.measureText(line+ch).width>maxW && line){lines.push(line);line=ch; if(lines.length>=maxLines) break;} else line+=ch;}
+if(line && lines.length<maxLines) lines.push(line);
+lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineH)); return lines.length;
+}
+$('genCardBtn').onclick=()=>{
+const r=window._result; if(!r) return;
+const cv=$('cardCanvas'),ctx=cv.getContext('2d');
+const W=750,H=980;
+const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#6c4ce0'); g.addColorStop(1,'#ff6b8a'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.arc(650,110,170,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(60,880,140,0,Math.PI*2); ctx.fill();
+ctx.fillStyle='#ffffff'; ctx.fillRect(36,36,W-72,H-72);
+// need rounded look - overlay text directly on white card area simulated; keep simple
+ctx.fillStyle='#191a2e'; ctx.textAlign='center';
+ctx.font='64px sans-serif'; ctx.fillText(r.emoji, W/2, 150);
+ctx.fillStyle=r.color; ctx.font='bold 22px sans-serif'; ctx.fillText(r.code+' · 16型人格', W/2, 200);
+ctx.fillStyle='#191a2e'; ctx.font='bold 52px sans-serif'; ctx.fillText(r.name, W/2, 262);
+ctx.font='20px sans-serif'; ctx.fillStyle='#6b6f85';
+ctx.fillText(r.tags.join(' · '), W/2, 302);
+ctx.textAlign='left'; ctx.fillStyle='#33354d'; ctx.font='24px sans-serif';
+const used=wrapText(ctx, r.desc, 80, 360, W-160, 38, 5);
+let y=360+used*38+24;
+ctx.font='bold 24px sans-serif'; ctx.fillStyle='#191a2e'; ctx.fillText('✨ 闪光点',80,y); y+=36;
+ctx.font='22px sans-serif'; ctx.fillStyle='#44465e';
+r.strengths.forEach(s=>{ y+= wrapText(ctx,'• '+s,80,y,W-160,32,2)*32;});
+y+=14; ctx.font='bold 24px sans-serif'; ctx.fillStyle='#191a2e'; ctx.fillText('💞 最佳匹配',80,y); y+=38;
+ctx.font='22px sans-serif'; ctx.fillStyle='#44465e'; ctx.fillText(`${r.match} · ${TYPES[r.match].name}`,80,y);
+ctx.textAlign='center'; ctx.fillStyle='#9a9db0'; ctx.font='18px sans-serif'; ctx.fillText('16型人格测试 · 仅供娱乐，非专业心理评估', W/2, H-70);
+$('downloadLink').href=cv.toDataURL('image/png');
+$('cardArea').classList.remove('hidden');
+$('cardArea').scrollIntoView({behavior:'smooth',block:'center'});
+toast('🖼️ 结果卡片已生成');
+};
+</script>
+</body>
+</html>

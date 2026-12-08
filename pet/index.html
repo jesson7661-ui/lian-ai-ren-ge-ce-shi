@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>宠物性格测试</title>
+    <style>
+      button, [role="button"] { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #fff6ec;
+        --bg-dot: #ffe3c2;
+        --card: #ffffff;
+        --ink: #463227;
+        --ink-soft: #8a6f5c;
+        --line: #f3ddc8;
+        --accent: #ff7a45;
+        --accent-deep: #e85d26;
+        --accent-soft: #ffe9db;
+        --gold: #ffb84d;
+        --shadow: 0 10px 30px rgba(214, 130, 64, .16);
+        --radius: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221812;
+          --bg-dot: #33241a;
+          --card: #31221a;
+          --ink: #f7e8da;
+          --ink-soft: #c4a68d;
+          --line: #4a3423;
+          --accent: #ff8a5c;
+          --accent-deep: #ffa07a;
+          --accent-soft: #452b1c;
+          --gold: #ffb84d;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+        background: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 2.2px, transparent 2.3px);
+        background-size: 26px 26px;
+        color: var(--ink);
+        line-height: 1.6;
+      }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 8px; }
+      .screen { display: none; }
+      .screen.active { display: block; animation: pop .35s ease both; }
+      @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- 首页 ---------- */
+      .hero { text-align: center; padding: 14px 4px 4px; }
+      .hero-pets { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
+      .hero-pets .mini { width: 62px; height: 62px; }
+      h1 { font-size: 32px; margin: 6px 0 8px; letter-spacing: .02em; font-weight: 800; }
+      h1 .hl { color: var(--accent-deep); }
+      .hero p.lead { color: var(--ink-soft); font-size: 15px; margin: 0 auto 4px; max-width: 21em; }
+      .hero-meta { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 20px; }
+      .hero-meta span {
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 5px 13px; font-size: 13px; color: var(--ink-soft); font-weight: 600;
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border: none; cursor: pointer; font: inherit; font-weight: 700;
+        border-radius: 999px; padding: 14px 30px; font-size: 17px; min-height: 52px;
+        transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn-main { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(255, 122, 69, .38); width: 100%; }
+      .btn-main:hover { background: var(--accent-deep); }
+      .btn-ghost { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+      .btn-ghost:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+      .types-title { text-align: center; font-size: 15px; font-weight: 700; color: var(--ink-soft); margin: 30px 0 12px; }
+      .types-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .type-chip {
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
+        padding: 12px 6px 10px; text-align: center; box-shadow: var(--shadow);
+      }
+      .type-chip .mini { width: 58px; height: 58px; margin: 0 auto 4px; }
+      .type-chip b { display: block; font-size: 14px; }
+      .type-chip small { color: var(--ink-soft); font-size: 11.5px; }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { display: flex; align-items: center; gap: 12px; margin: 6px 0 18px; }
+      .back-btn {
+        flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--line);
+        background: var(--card); color: var(--ink); font-size: 19px; cursor: pointer; line-height: 1;
+      }
+      .back-btn:disabled { opacity: .35; cursor: default; }
+      .progress-wrap { flex: 1; }
+      .progress-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); font-weight: 600; margin-bottom: 6px; }
+      .progress-bar { height: 10px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+      .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--accent)); border-radius: 999px; transition: width .3s ease; }
+      .q-card { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 20px 20px; }
+      .q-num { display: inline-block; background: var(--accent-soft); color: var(--accent-deep); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 3px 12px; margin-bottom: 12px; }
+      .q-text { font-size: 20px; font-weight: 800; line-height: 1.5; margin: 0 0 20px; }
+      .opts { display: grid; gap: 11px; }
+      .opt {
+        display: flex; align-items: flex-start; gap: 12px; text-align: left; width: 100%;
+        background: var(--bg); border: 2px solid var(--line); border-radius: 16px;
+        padding: 14px 15px; font: inherit; font-size: 15.5px; color: var(--ink); cursor: pointer;
+        min-height: 52px; transition: border-color .12s ease, background .12s ease, transform .12s ease;
+      }
+      .opt:hover { border-color: var(--accent); }
+      .opt:active { transform: scale(.985); }
+      .opt .letter {
+        flex: none; width: 27px; height: 27px; border-radius: 50%; background: var(--card);
+        border: 1.5px solid var(--line); color: var(--accent-deep); font-weight: 800; font-size: 14px;
+        display: flex; align-items: center; justify-content: center; margin-top: 1px;
+      }
+      .opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+      .opt.picked .letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .quiz-hint { text-align: center; color: var(--ink-soft); font-size: 13px; margin-top: 16px; }
+
+      /* ---------- 结果 ---------- */
+      .result-hero { text-align: center; padding-top: 8px; }
+      .result-hero .big-pet { width: 168px; height: 168px; margin: 0 auto; }
+      .result-kicker { color: var(--ink-soft); font-size: 14px; font-weight: 600; margin-top: 6px; }
+      .result-name { font-size: 34px; font-weight: 900; margin: 2px 0 10px; }
+      .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+      .tag { border-radius: 999px; padding: 5px 14px; font-size: 13.5px; font-weight: 700; color: #fff; }
+      .card-sec { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 14px; }
+      .card-sec h3 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+      .card-sec h3 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+      .card-sec p { margin: 0; font-size: 15px; }
+      .card-sec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+      .card-sec li { font-size: 15px; padding-left: 22px; position: relative; }
+      .card-sec li::before { content: ""; position: absolute; left: 2px; top: .52em; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+      .mix { display: grid; gap: 10px; }
+      .mix-row { display: grid; grid-template-columns: 86px 1fr 40px; align-items: center; gap: 10px; font-size: 13.5px; }
+      .mix-row .mn { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mix-track { height: 9px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+      .mix-fill { height: 100%; border-radius: 999px; }
+      .mix-row .mp { color: var(--ink-soft); text-align: right; font-weight: 600; }
+      .actions { display: grid; gap: 11px; margin: 20px 0 6px; }
+      .actions .btn { width: 100%; }
+
+      footer { text-align: center; color: var(--ink-soft); font-size: 12.5px; padding: 26px 12px 20px; line-height: 1.7; }
+      .toast {
+        position: fixed; left: 50%; bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 20px); background: var(--ink); color: var(--bg);
+        padding: 11px 22px; border-radius: 999px; font-size: 14px; font-weight: 600;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 50;
+        max-width: calc(100vw - 40px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .copy-fallback { display: none; margin-top: 12px; }
+      .copy-fallback.show { display: block; }
+      .copy-fallback textarea {
+        width: 100%; min-height: 120px; border-radius: 14px; border: 1.5px solid var(--line);
+        background: var(--bg); color: var(--ink); font: inherit; font-size: 13.5px; padding: 12px; resize: vertical;
+      }
+      .copy-fallback p { font-size: 13px; color: var(--ink-soft); margin: 6px 0 0; }
+      @media (min-width: 640px) {
+        h1 { font-size: 38px; }
+        .wrap { padding-top: 34px; }
+        .actions { grid-template-columns: 1fr 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- 首页 -->
+      <section class="screen active" id="screen-home">
+        <div class="hero">
+          <div class="hero-pets" id="hero-pets"></div>
+          <h1>你家宝贝是<br />哪种<span class="hl">性格</span>？</h1>
+          <p class="lead">12 道生活情境题，凭你对它的日常观察作答，测出它藏在毛茸茸外表下的真实性格。</p>
+          <div class="hero-meta">
+            <span>12 道题</span><span>约 2 分钟</span><span>6 种性格类型</span>
+          </div>
+          <button class="btn btn-main" id="btn-start">开始测试</button>
+        </div>
+        <p class="types-title">—— 6 种性格，看看你家的是哪一种 ——</p>
+        <div class="types-grid" id="types-grid"></div>
+      </section>
+
+      <!-- 答题 -->
+      <section class="screen" id="screen-quiz">
+        <div class="quiz-top">
+          <button class="back-btn" id="btn-back" aria-label="上一题">‹</button>
+          <div class="progress-wrap">
+            <div class="progress-info"><span id="progress-text">第 1 / 12 题</span><span id="progress-pct">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="q-card">
+          <span class="q-num" id="q-num">第 1 题</span>
+          <p class="q-text" id="q-text"></p>
+          <div class="opts" id="opts"></div>
+        </div>
+        <p class="quiz-hint">凭第一感觉选，它平时怎么做就怎么选</p>
+      </section>
+
+      <!-- 结果 -->
+      <section class="screen" id="screen-result">
+        <div class="result-hero">
+          <div class="big-pet" id="result-pet"></div>
+          <div class="result-kicker">你家宝贝的性格是</div>
+          <div class="result-name" id="result-name"></div>
+          <div class="tags" id="result-tags"></div>
+        </div>
+
+        <div class="card-sec">
+          <h3><span class="dot" id="dot-portrait"></span>性格画像</h3>
+          <p id="result-portrait"></p>
+        </div>
+
+        <div class="card-sec">
+          <h3><span class="dot" id="dot-mix"></span>性格成分</h3>
+          <div class="mix" id="result-mix"></div>
+        </div>
+
+        <div class="card-sec">
+          <h3><span class="dot" id="dot-shine"></span>它的闪光点</h3>
+          <ul id="result-shine"></ul>
+        </div>
+
+        <div class="card-sec">
+          <h3><span class="dot" id="dot-pit"></span>容易踩的坑</h3>
+          <ul id="result-pit"></ul>
+        </div>
+
+        <div class="card-sec">
+          <h3><span class="dot" id="dot-advice"></span>和主人的相处建议</h3>
+          <ul id="result-advice"></ul>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-main" id="btn-card">生成结果卡片</button>
+          <button class="btn btn-ghost" id="btn-copy">复制结果文案</button>
+          <button class="btn btn-ghost" id="btn-restart">重新测试</button>
+        </div>
+        <div class="copy-fallback" id="copy-fallback">
+          <textarea id="copy-text" readonly></textarea>
+          <p>自动复制没成功，长按上面这段文字手动复制就好。</p>
+        </div>
+      </section>
+
+      <footer>
+        本测试仅供娱乐，非专业评估，结果不能替代兽医或动物行为专家的意见。<br />
+        每只宝贝都是独一无二的，测着玩，开心最重要。
+      </footer>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <canvas id="card-canvas" width="900" height="1240" style="display:none"></canvas>
+
+    <script>
+      /* ============ 宠物画像（手绘 SVG，按类型配色与配饰） ============ */
+      function petSVG(t, size) {
+        var eyes = '';
+        if (t.eyes === 'happy') {
+          eyes = '<path d="M62 112 Q74 100 86 112" stroke="#463227" stroke-width="5.5" fill="none" stroke-linecap="round"/>' +
+                '<path d="M114 112 Q126 100 138 112" stroke="#463227" stroke-width="5.5" fill="none" stroke-linecap="round"/>';
+        } else if (t.eyes === 'calm') {
+          eyes = '<ellipse cx="74" cy="114" rx="7" ry="5" fill="#463227"/>' +
+                '<ellipse cx="126" cy="114" rx="7" ry="5" fill="#463227"/>' +
+                '<path d="M64 106 Q74 102 84 106" stroke="#463227" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+                '<path d="M116 106 Q126 102 136 106" stroke="#463227" stroke-width="4" fill="none" stroke-linecap="round"/>';
+        } else {
+          eyes = '<ellipse cx="74" cy="112" rx="7.5" ry="10" fill="#463227"/>' +
+                '<ellipse cx="126" cy="112" rx="7.5" ry="10" fill="#463227"/>' +
+                '<circle cx="77" cy="107" r="2.8" fill="#fff"/>' +
+                '<circle cx="129" cy="107" r="2.8" fill="#fff"/>';
+        }
+        var behind = '', front = '';
+        if (t.acc === 'sun') {
+          var rays = '';
+          for (var i = 0; i < 8; i++) {
+            rays += '<rect x="96" y="6" width="8" height="20" rx="4" fill="#FFB84D" transform="rotate(' + (i * 45) + ' 100 100)"/>';
+          }
+          behind = rays;
+          front = '<path d="M158 148 c-6-9-22-6-22 5 0 9 11 14 22 22 11-8 22-13 22-22 0-11-16-14-22-5z" fill="#FF6B81"/>';
+        } else if (t.acc === 'crown') {
+          front = '<path d="M72 34 L84 12 L100 28 L116 12 L128 34 L124 46 L76 46 Z" fill="#FFC53D" stroke="#E8A020" stroke-width="2.5" stroke-linejoin="round"/>' +
+                  '<circle cx="100" cy="34" r="4" fill="#FF6B81"/>';
+        } else if (t.acc === 'hat') {
+          front = '<g transform="rotate(-8 100 44)"><ellipse cx="100" cy="50" rx="56" ry="11" fill="#D9A45B"/>' +
+                  '<path d="M66 50 a34 26 0 0 1 68 0 Z" fill="#E8BC77"/>' +
+                  '<rect x="66" y="42" width="68" height="8" fill="#B57E3A"/></g>';
+        } else if (t.acc === 'leaf') {
+          front = '<path d="M100 30 C 84 12, 62 16, 56 20 C 62 36, 82 42, 100 30 Z" fill="#7FB069"/>' +
+                  '<path d="M100 30 C 100 20, 106 10, 116 6 C 118 18, 110 28, 100 30 Z" fill="#95C47C"/>';
+        } else if (t.acc === 'bow') {
+          front = '<g transform="translate(148 52) rotate(18)"><path d="M0 0 L-17 -11 L-17 11 Z" fill="#E0507E"/><path d="M0 0 L17 -11 L17 11 Z" fill="#E0507E"/><circle r="5.5" fill="#C93A68"/></g>' +
+                  '<path d="M28 66 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="#FFC53D"/>' +
+                  '<path d="M170 108 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 Z" fill="#FFC53D"/>';
+        } else if (t.acc === 'antenna') {
+          front = '<line x1="100" y1="42" x2="100" y2="18" stroke="#4A7FD4" stroke-width="4.5" stroke-linecap="round"/>' +
+                  '<circle cx="100" cy="13" r="6.5" fill="#FF6B81"/>' +
+                  '<path d="M128 22 a20 20 0 0 1 10 12" stroke="#4A7FD4" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+                  '<path d="M138 12 a32 32 0 0 1 15 19" stroke="#4A7FD4" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>';
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="' + size + '" height="' + size + '" role="img" aria-label="' + t.name + '插画">' +
+          '<circle cx="100" cy="104" r="92" fill="' + t.bg + '"/>' + behind +
+          '<path d="M48 62 L40 22 Q39 14 46 17 L82 34 Q88 37 84 44 L64 68 Q58 74 48 62Z" fill="' + t.fur + '"/>' +
+          '<path d="M152 62 L160 22 Q161 14 154 17 L118 34 Q112 37 116 44 L136 68 Q142 74 152 62Z" fill="' + t.fur + '"/>' +
+          '<path d="M53 55 L48 32 L72 44 L62 62 Q57 64 53 55Z" fill="' + t.inner + '"/>' +
+          '<path d="M147 55 L152 32 L128 44 L138 62 Q143 64 147 55Z" fill="' + t.inner + '"/>' +
+          '<circle cx="100" cy="118" r="64" fill="' + t.fur + '"/>' +
+          '<ellipse cx="100" cy="140" rx="30" ry="23" fill="' + t.belly + '"/>' +
+          eyes +
+          '<path d="M94 128 Q100 124 106 128 Q104 136 100 136 Q96 136 94 128Z" fill="#E2705C"/>' +
+          '<path d="M100 136 Q100 142 93 143 M100 136 Q100 142 107 143" stroke="#463227" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="56" cy="130" rx="9" ry="5.5" fill="#FFB3A0" opacity=".8"/>' +
+          '<ellipse cx="144" cy="130" rx="9" ry="5.5" fill="#FFB3A0" opacity=".8"/>' +
+          front + '</svg>';
+      }
+
+      /* ============ 6 种性格类型（全部原创解析） ============ */
+      var TYPES = {
+        sun: {
+          name: '粘人小太阳', fur: '#FFB26B', inner: '#FFD9B0', belly: '#FFE9D2', bg: '#FFE8D1',
+          accent: '#FF7A45', eyes: 'open', acc: 'sun',
+          tags: ['贴贴怪', '治愈系', '你的小尾巴'],
+          portrait: '它把你当作全世界。你的脚步声是它最爱听的音乐，你的怀抱是它认定的归宿。开心要第一个和你分享，难过也要第一个找你，连你去洗手间它都要在门口站岗——不是不懂独立，是它的快乐开关，就长在你身上。',
+          shine: ['情绪价值拉满，再累的日子回到家都能被它治愈', '忠诚度满格，眼里心里只有你一个人', '特别会感知你的情绪，你难过时它第一个凑过来'],
+          pit: ['容易有分离焦虑，你出门太久它会坐立不安', '粘起人来没完没了，可能打断你工作和休息', '对其他家人或新宠物，偶尔会吃一点小醋'],
+          advice: ['出门前给它留一件带你气味的旧衣服，能安抚它大半天', '每天留一段专属贴贴时间，抱够了，它反而更安心', '偶尔让它和其他家人一起玩，把它的「安全名单」扩大一点']
+        },
+        noble: {
+          name: '高冷贵族', fur: '#B9A8DC', inner: '#DCD2F2', belly: '#EDE8FA', bg: '#EAE4F7',
+          accent: '#7C6BB0', eyes: 'calm', acc: 'crown',
+          tags: ['气场两米八', '慢热矜持', '很有主见'],
+          portrait: '它不是不爱你，只是爱得比较矜持。赏脸让你摸一下是恩赐，主动蹭你一次能让你回味一整天。它有自己的节奏和体面，像一位借住在你家的小贵族——你以为是你在养它，其实是它在陪你过日子。',
+          shine: ['独立省心，不拆家、不闹腾，是省心本心', '情绪稳定，是家里行走的镇定剂', '偶尔主动亲近一次，含金量高到能记一整年'],
+          pit: ['摸错时间或部位，会被它无情拒绝', '强行抱、强行撸，只会一点点消耗它的信任', '客人太多太吵时，它只想找个地方躲清静'],
+          advice: ['尊重它的节奏：想撸之前先伸手让它闻一闻', '给它准备一个谁都不会打扰的专属角落', '它主动靠近时放下手机认真回应，这种时刻很珍贵']
+        },
+        explorer: {
+          name: '好奇探险家', fur: '#8FD0C5', inner: '#C4EAE3', belly: '#E2F5F1', bg: '#DFF5F1',
+          accent: '#2E8C85', eyes: 'open', acc: 'hat',
+          tags: ['十万个为什么', '精力永动机', '拆家预警'],
+          portrait: '世界对它来说，是一张永远探索不完的地图。每一个纸箱、每一条门缝、每一个你刚拎回家的袋子，都值得亲自考察一番。它的字典里没有「无聊」两个字，只有「下一个目标」。',
+          shine: ['聪明机灵，学新东西、新指令特别快', '活力满满，能把全家人的运动量都带动起来', '永远对生活充满热情，跟它在一起不会闷'],
+          pit: ['好奇心太重，药品、数据线、小物件一定要收好', '精力发泄不完的时候，家具可能遭殃', '开门时要留神，它随时准备「越狱」去看看世界'],
+          advice: ['多准备益智玩具和漏食球，让它把聪明用在正道上', '每天保证足够的运动和「巡逻放风」时间', '把不能碰的东西收进柜子，给它的好奇心划好安全边界']
+        },
+        zen: {
+          name: '佛系养生家', fur: '#AACB8E', inner: '#D3E6BE', belly: '#EBF4DF', bg: '#EAF4DF',
+          accent: '#6FA055', eyes: 'happy', acc: 'leaf',
+          tags: ['情绪稳定', '能躺绝不坐', '岁月静好'],
+          portrait: '它的人生信条是：没有什么事是睡一觉不能解决的，如果有，那就再睡一觉。吃饭不争不抢，玩耍点到为止，情绪稳如老僧入定。跟它待在一起，连时间都好像慢了下来。',
+          shine: ['特别好养活，不挑食、不闹腾、不让人操心', '脾气好到离谱，几乎从不发火', '自带治愈气场，光看着它心就静了'],
+          pit: ['太佛系容易发福，体重管理要上心', '身体不舒服也懒得表现，很容易被忽略', '运动量常常不达标，需要你主动「安排」'],
+          advice: ['定时定量喂食，别被它淡定的眼神骗去加餐', '用逗猫棒、散步温和地带动它动起来', '每年体检别偷懒，它的「不舒服」从来不写在脸上']
+        },
+        drama: {
+          name: '戏精本精', fur: '#F6A8C1', inner: '#FBD3E1', belly: '#FDE9F1', bg: '#FDE6EF',
+          accent: '#E0507E', eyes: 'open', acc: 'bow',
+          tags: ['表演型宠格', '情绪全外放', '全家开心果'],
+          portrait: '它天生自带舞台，家里就是它的剧场。开心要昭告天下，委屈要演得惊天动地，连讨一口零食都自带剧情和走位。养了它，你家的笑点从此有了固定供应商。',
+          shine: ['感染力超强，是全家人公认的快乐源泉', '表情包产量极高，拍照永远不缺素材', '会看眼色、懂讨欢心，聪明得让人心软'],
+          pit: ['可能用「演技」骗零食，苦肉计一套一套的', '兴奋起来容易过头，需要你帮它踩踩刹车', '太在意关注，被冷落时会闹一点小情绪'],
+          advice: ['给它展示才艺的机会并多夸它，它就吃这一套', '零食奖励要有规矩，别让它觉得演一演就有', '每天陪它认真疯一会儿，电量放完自然就乖了']
+        },
+        radar: {
+          name: '敏感小雷达', fur: '#9DBEF0', inner: '#CCDEF9', belly: '#E4EEFC', bg: '#E3EEFC',
+          accent: '#4A7FD4', eyes: 'open', acc: 'antenna',
+          tags: ['观察力MAX', '慢热又谨慎', '细节控'],
+          portrait: '它的世界里装着一台高清雷达：你的脚步声、开门的方式、今天的情绪，它都默默记在心里。它不是胆小，只是习惯先确认安全，再交付真心——而一旦认定了你，它的信任比谁都深。',
+          shine: ['观察力惊人，家里有任何异常它第一个察觉', '认定主人之后，忠诚又深情，反差感拉满', '心思细腻，会用自己的小方式默默体贴你'],
+          pit: ['搬家、来客人等环境变化，容易让它紧张好几天', '强迫它社交，只会让它缩得更紧', '打雷、鞭炮这类巨响，是它的头号天敌'],
+          advice: ['给它一个能躲藏的「安全屋」，紧张时别强行把它抱出来', '生活尽量保持规律，有变动时提前让它慢慢适应', '用平静的语气和它说话，你的稳定就是它的定心丸']
+        }
+      };
+      var TYPE_ORDER = ['sun', 'noble', 'explorer', 'zen', 'drama', 'radar'];
+
+      /* ============ 12 道原创情境题（s 为计分：主类型 +2，副类型 +1） ============ */
+      var QUESTIONS = [
+        { q: '周末的早晨，你难得睡个懒觉，它会怎么做？', opts: [
+          { t: '守在床边眼巴巴地等着，你一睁眼就凑上来贴贴', s: { sun: 2, drama: 1 } },
+          { t: '自己找个阳光最好的角落，补觉补得比你还香', s: { zen: 2, noble: 1 } },
+          { t: '天没亮就开始满屋巡逻，动静大到把你吵醒', s: { explorer: 2, radar: 1 } },
+          { t: '叼着玩具在床边转圈，想方设法把你弄醒陪它玩', s: { drama: 2, sun: 1 } }
+        ]},
+        { q: '家里来了没见过的客人，它的第一反应是？', opts: [
+          { t: '先躲到沙发后面，观察半天再说', s: { radar: 2, zen: 1 } },
+          { t: '热情地迎上去，恨不得跟每个人都贴一遍', s: { sun: 2, drama: 1 } },
+          { t: '远远地打量着客人，气场保持在两米八', s: { noble: 2, radar: 1 } },
+          { t: '立刻成为全场焦点，主动表演才艺求关注', s: { drama: 2, explorer: 1 } }
+        ]},
+        { q: '你加班到很晚才回家，一开门会看到它：', opts: [
+          { t: '早就守在门口，一开门就扑上来', s: { sun: 2, drama: 1 } },
+          { t: '从窝里慢悠悠抬起头，看你一眼又躺回去', s: { zen: 2, noble: 1 } },
+          { t: '正忙着研究你新买的东西，满屋都是它的探险现场', s: { explorer: 2, drama: 1 } },
+          { t: '坐在门边用眼神谴责你，然后转身留给你一个背影', s: { noble: 2, sun: 1 } }
+        ]},
+        { q: '给它换了一款新粮（新零食），它通常会：', opts: [
+          { t: '闻一闻，不合口味扭头就走，品味挑得很', s: { noble: 2, radar: 1 } },
+          { t: '给啥吃啥，干饭从不让人操心', s: { zen: 2, sun: 1 } },
+          { t: '先小心翼翼舔一小口，确认没问题才开吃', s: { radar: 2, zen: 1 } },
+          { t: '围着新碗转好几圈，把吃饭变成一场探险', s: { explorer: 2, drama: 1 } }
+        ]},
+        { q: '洗澡时间到，它的反应是：', opts: [
+          { t: '全程抗争，像在演一出「虐宠」大戏', s: { drama: 2, explorer: 1 } },
+          { t: '紧张得直发抖，需要你不停地安抚', s: { radar: 2, sun: 1 } },
+          { t: '认命躺平，洗完该干嘛干嘛', s: { zen: 2, noble: 1 } },
+          { t: '闭着眼睛享受，仿佛在做高级 SPA', s: { noble: 2, zen: 1 } }
+        ]},
+        { q: '半夜门外传来奇怪的声响，它会：', opts: [
+          { t: '立刻警觉，耳朵竖起来进入侦察模式', s: { radar: 2, explorer: 1 } },
+          { t: '第一个冲过去，非要看个究竟不可', s: { explorer: 2, drama: 1 } },
+          { t: '先叫两声给自己壮胆，然后躲到你身后', s: { drama: 2, sun: 1 } },
+          { t: '抬头瞥一眼，事不关己，继续睡', s: { zen: 2, noble: 1 } }
+        ]},
+        { q: '你心情不好，坐在沙发上发呆，它会：', opts: [
+          { t: '默默靠过来，把头搁在你的腿上', s: { sun: 2, zen: 1 } },
+          { t: '在你旁边安安静静地趴着，陪你一起放空', s: { zen: 2, radar: 1 } },
+          { t: '叼来它最心爱的玩具，变着法儿逗你开心', s: { drama: 2, explorer: 1 } },
+          { t: '察觉到气氛不对，在不远处小心翼翼地看着你', s: { radar: 2, sun: 1 } }
+        ]},
+        { q: '带它去一个陌生的新环境，它通常会：', opts: [
+          { t: '每个角落都要巡视一遍，不放过任何细节', s: { explorer: 2, radar: 1 } },
+          { t: '紧紧跟着你，你走到哪儿它跟到哪儿', s: { sun: 2, radar: 1 } },
+          { t: '先找个安静的角落观察局势，再决定下一步', s: { radar: 2, noble: 1 } },
+          { t: '很快就自来熟，和所有人打成一片', s: { drama: 2, sun: 1 } }
+        ]},
+        { q: '关于睡觉这件事，它的风格是：', opts: [
+          { t: '必须挨着你睡，离得越近越安心', s: { sun: 2, radar: 1 } },
+          { t: '哪个角落舒服睡哪个，睡姿四仰八叉', s: { zen: 2, drama: 1 } },
+          { t: '睡也要睡出气势，专挑高处或者「C 位」', s: { noble: 2, explorer: 1 } },
+          { t: '睡前总要把窝和周围巡视一遍，才肯躺下', s: { explorer: 2, radar: 1 } }
+        ]},
+        { q: '你喊它的名字时，它一般会：', opts: [
+          { t: '秒回头，撒开腿就朝你飞奔而来', s: { sun: 2, drama: 1 } },
+          { t: '看心情，心情好才慢悠悠地赏脸过来', s: { noble: 2, zen: 1 } },
+          { t: '先竖起耳朵判断：是有好吃的，还是有好玩的', s: { explorer: 2, radar: 1 } },
+          { t: '慢条斯理地晃过来，主打一个松弛感', s: { zen: 2, sun: 1 } }
+        ]},
+        { q: '家里添置了一件新家具，它会：', opts: [
+          { t: '第一个冲上去检查，里里外外闻个遍', s: { explorer: 2, drama: 1 } },
+          { t: '先绕道走，观察几天才敢慢慢靠近', s: { radar: 2, zen: 1 } },
+          { t: '迅速占领，把它变成自己的专属宝座', s: { noble: 2, sun: 1 } },
+          { t: '在上面摆好姿势，等你拿出手机拍照', s: { drama: 2, noble: 1 } }
+        ]},
+        { q: '你拿出它最爱的零食，它的表现是：', opts: [
+          { t: '眼睛发光，原地转圈，顺带表演个才艺', s: { drama: 2, sun: 1 } },
+          { t: '端端正正坐好等投喂，规矩又体面', s: { noble: 2, zen: 1 } },
+          { t: '已经蹭到你腿边，尾巴摇成了螺旋桨', s: { sun: 2, explorer: 1 } },
+          { t: '先仔细闻一闻，确认是它爱的那一款才张口', s: { radar: 2, noble: 1 } }
+        ]}
+      ];
+
+/* ============ 答题流程 ============ */
+var $ = function (id) { return document.getElementById(id);};
+var current = 0;
+var answers = [];
+var resultKey = null;
+var resultScores = null;
+
+function showScreen(id) {
+var screens = document.querySelectorAll('.screen');
+for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+$(id).classList.add('active');
+window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+var item = QUESTIONS[current];
+$('q-num').textContent = '第 ' + (current + 1) + ' 题';
+$('q-text').textContent = item.q;
+$('progress-text').textContent = '第 ' + (current + 1) + ' / ' + QUESTIONS.length + ' 题';
+var pct = Math.round(current / QUESTIONS.length * 100);
+$('progress-pct').textContent = pct + '%';
+$('progress-fill').style.width = pct + '%';
+$('btn-back').disabled = current === 0;
+var box = $('opts');
+box.innerHTML = '';
+var letters = ['A', 'B', 'C', 'D'];
+item.opts.forEach(function (opt, i) {
+var b = document.createElement('button');
+b.className = 'opt' + (answers[current] === i? ' picked': '');
+b.innerHTML = '<span class="letter">' + letters[i] + '</span><span></span>';
+b.querySelector('span:last-child').textContent = opt.t;
+b.addEventListener('click', function () { pick(i);});
+box.appendChild(b);
+});
+}
+
+function pick(i) {
+answers[current] = i;
+var opts = $('opts').children;
+for (var k = 0; k < opts.length; k++) opts[k].classList.toggle('picked', k === i);
+setTimeout(function () {
+if (current < QUESTIONS.length - 1) {
+current++;
+renderQuestion();
+} else {
+finish();
+}
+}, 220);
+}
+
+function finish() {
+var scores = {};
+TYPE_ORDER.forEach(function (k) { scores[k] = 0;});
+answers.forEach(function (a, qi) {
+if (a == null) return;
+var s = QUESTIONS[qi].opts[a].s;
+for (var k in s) scores[k] += s[k];
+});
+resultScores = scores;
+var best = TYPE_ORDER[0];
+TYPE_ORDER.forEach(function (k) { if (scores[k] > scores[best]) best = k;});
+resultKey = best;
+renderResult();
+showScreen('screen-result');
+}
+
+function sortedTypes() {
+return TYPE_ORDER.slice().sort(function (a, b) { return resultScores[b] - resultScores[a];});
+}
+
+function renderResult() {
+var t = TYPES[resultKey];
+$('result-pet').innerHTML = petSVG(t, 168);
+$('result-name').textContent = t.name;
+$('result-name').style.color = t.accent;
+var tagsBox = $('result-tags');
+tagsBox.innerHTML = '';
+t.tags.forEach(function (tag) {
+var s = document.createElement('span');
+s.className = 'tag';
+s.style.background = t.accent;
+s.textContent = tag;
+tagsBox.appendChild(s);
+});
+$('result-portrait').textContent = t.portrait;
+['portrait', 'mix', 'shine', 'pit', 'advice'].forEach(function (k) {
+$('dot-' + k).style.background = t.accent;
+});
+var total = 0;
+TYPE_ORDER.forEach(function (k) { total += resultScores[k];});
+var mix = $('result-mix');
+mix.innerHTML = '';
+sortedTypes().slice(0, 3).forEach(function (k) {
+var pct = total? Math.round(resultScores[k] / total * 100): 0;
+var row = document.createElement('div');
+row.className = 'mix-row';
+row.innerHTML = '<span class="mn"></span><div class="mix-track"><div class="mix-fill"></div></div><span class="mp">' + pct + '%</span>';
+row.querySelector('.mn').textContent = TYPES[k].name;
+var fill = row.querySelector('.mix-fill');
+fill.style.width = pct + '%';
+fill.style.background = TYPES[k].accent;
+mix.appendChild(row);
+});
+fillList($('result-shine'), t.shine);
+fillList($('result-pit'), t.pit);
+fillList($('result-advice'), t.advice);
+$('copy-fallback').classList.remove('show');
+}
+
+function fillList(ul, items) {
+ul.innerHTML = '';
+items.forEach(function (txt) {
+var li = document.createElement('li');
+li.textContent = txt;
+ul.appendChild(li);
+});
+}
+
+function toast(msg) {
+var el = $('toast');
+el.textContent = msg;
+el.classList.add('show');
+clearTimeout(el._timer);
+el._timer = setTimeout(function () { el.classList.remove('show');}, 2200);
+}
+
+/* ============ 结果卡片图（Canvas 绘制） ============ */
+function wrapText(ctx, text, maxWidth) {
+var lines = [], line = '';
+for (var i = 0; i < text.length; i++) {
+var test = line + text[i];
+if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = text[i];}
+else line = test;
+}
+if (line) lines.push(line);
+return lines;
+}
+function roundRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+
+function drawCard() {
+var t = TYPES[resultKey];
+var canvas = $('card-canvas');
+var ctx = canvas.getContext('2d');
+var W = 900, H = 1240;
+ctx.fillStyle = t.bg;
+ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = 'rgba(255,255,255,.35)';
+for (var dx = 30; dx < W; dx += 52) for (var dy = 30; dy < H; dy += 52) {
+ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI * 2); ctx.fill();
+}
+ctx.fillStyle = '#ffffff';
+roundRect(ctx, 46, 46, W - 92, H - 92, 36);
+ctx.fill();
+ctx.fillStyle = '#8a6f5c';
+ctx.font = '600 27px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText('宠 物 性 格 测 试', W / 2, 118);
+
+var svg = petSVG(t, 300).replace('width="300" height="300"', 'width="300" height="300"');
+var img = new Image();
+img.onload = function () {
+ctx.drawImage(img, W / 2 - 150, 138, 300, 300);
+ctx.fillStyle = t.accent;
+ctx.font = '900 62px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+ctx.fillText(t.name, W / 2, 512);
+/* 标签胶囊 */
+ctx.font = '700 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+var widths = t.tags.map(function (tag) { return ctx.measureText(tag).width + 44;});
+var totalW = widths.reduce(function (a, b) { return a + b;}, 0) + (t.tags.length - 1) * 16;
+var x = (W - totalW) / 2;
+t.tags.forEach(function (tag, i) {
+ctx.fillStyle = t.accent;
+roundRect(ctx, x, 542, widths[i], 50, 25);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.fillText(tag, x + widths[i] / 2, 577);
+x += widths[i] + 16;
+});
+/* 画像 */
+ctx.fillStyle = '#463227';
+ctx.font = '29px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+ctx.textAlign = 'left';
+var lines = wrapText(ctx, t.portrait, W - 190);
+var y = 652;
+lines.forEach(function (ln) { ctx.fillText(ln, 95, y); y += 46;});
+/* 闪光点 */
+y += 18;
+ctx.fillStyle = t.accent;
+ctx.font = '800 30px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+ctx.fillText('它的闪光点', 95, y);
+y += 48;
+ctx.fillStyle = '#463227';
+ctx.font = '28px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+t.shine.forEach(function (s) {
+var sl = wrapText(ctx, '· ' + s, W - 190);
+sl.forEach(function (ln) { ctx.fillText(ln, 95, y); y += 42;});
+});
+ctx.fillStyle = '#b39a86';
+ctx.font = '23px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText('仅供娱乐 · 非专业评估', W / 2, H - 84);
+canvas.toBlob(function (blob) {
+if (!blob) { toast('生成失败，请截图保存结果页'); return;}
+var url = URL.createObjectURL(blob);
+var a = document.createElement('a');
+a.href = url;
+a.download = '宠物性格测试-' + t.name + '.png';
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(function () { URL.revokeObjectURL(url);}, 4000);
+toast('结果卡片已生成，开始下载');
+}, 'image/png');
+};
+img.onerror = function () { toast('生成失败，请截图保存结果页');};
+img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* ============ 复制结果文案 ============ */
+function resultText() {
+var t = TYPES[resultKey];
+return '🐾 宠物性格测试结果\n' +
+'我家宝贝的性格是：\n' +
+'性格标签：' + t.tags.join(' · ') + '\n\n' +
+t.portrait + '\n\n' +
+'它的闪光点：\n' + t.shine.map(function (s) { return '· ' + s;}).join('\n') + '\n\n' +
+'你家的是哪一种？快来测测看！\n（本测试仅供娱乐，非专业评估）';
+}
+function copyResult() {
+var text = resultText();
+function fallback() {
+$('copy-text').value = text;
+$('copy-fallback').classList.add('show');
+$('copy-text').select();
+toast('已为你准备好文案，长按复制');
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+toast('结果文案已复制，去分享给朋友吧');
+}, fallback);
+} else fallback();
+}
+
+/* ============ 初始化 ============ */
+(function init() {
+var hero = $('hero-pets');
+['sun', 'drama', 'zen'].forEach(function (k) {
+var d = document.createElement('div');
+d.className = 'mini';
+d.innerHTML = petSVG(TYPES[k], 62);
+hero.appendChild(d);
+});
+var grid = $('types-grid');
+TYPE_ORDER.forEach(function (k) {
+var t = TYPES[k];
+var d = document.createElement('div');
+d.className = 'type-chip';
+d.innerHTML = '<div class="mini"></div><b></b><small></small>';
+d.querySelector('.mini').innerHTML = petSVG(t, 58);
+d.querySelector('b').textContent = t.name;
+d.querySelector('small').textContent = t.tags[0];
+grid.appendChild(d);
+});
+$('btn-start').addEventListener('click', function () {
+current = 0; answers = [];
+renderQuestion();
+showScreen('screen-quiz');
+});
+$('btn-back').addEventListener('click', function () {
+if (current > 0) { current--; renderQuestion();}
+});
+$('btn-card').addEventListener('click', drawCard);
+$('btn-copy').addEventListener('click', copyResult);
+$('btn-restart').addEventListener('click', function () {
+current = 0; answers = []; resultKey = null; resultScores = null;
+showScreen('screen-home');
+});
+})();
+</script>
+</body>
+</html>
