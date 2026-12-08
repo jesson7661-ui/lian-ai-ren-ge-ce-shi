@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>恋爱脑指数测试</title>
+    <style>
+      :root {
+        --bg: #fff5f7;
+        --bg-soft: #ffeef3;
+        --card: #ffffff;
+        --ink: #4a2530;
+        --ink-soft: #8a5a68;
+        --ink-faint: #b58a98;
+        --pink: #f2608c;
+        --pink-deep: #d63d6e;
+        --pink-soft: #ffd9e4;
+        --pink-pale: #fff0f4;
+        --line: #f6cfda;
+        --gold: #e8a13c;
+        --shadow: 0 12px 32px rgba(214, 61, 110, 0.14);
+        --radius: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #241118;
+          --bg-soft: #2e1620;
+          --card: #351b26;
+          --ink: #fbe9ef;
+          --ink-soft: #d9a7b6;
+          --ink-faint: #a97c8d;
+          --pink: #f4739c;
+          --pink-deep: #f2608c;
+          --pink-soft: #5a2b3d;
+          --pink-pale: #40222f;
+          --line: #5a3444;
+          --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+        background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 340px);
+        color: var(--ink);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font-family: inherit; }
+      button { min-height: 48px; cursor: pointer; }
+      .wrap { max-width: 520px; margin: 0 auto; padding: 20px 18px 8px; }
+      .screen { display: none; }
+      .screen.active { display: block; animation: fadeIn 0.35s ease; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+        .shake { animation: none !important; }
+      }
+
+      /* ---------- 通用 ---------- */
+      .heart-mark { display: flex; justify-content: center; margin: 14px 0 6px; }
+      .heart-mark svg { width: 54px; height: 48px; }
+      h1.title {
+        text-align: center; font-size: 30px; line-height: 1.25; margin: 6px 0 8px;
+        letter-spacing: 0.02em; font-weight: 800;
+      }
+      h1.title .accent { color: var(--pink-deep); }
+      .subtitle { text-align: center; color: var(--ink-soft); font-size: 15px; line-height: 1.7; margin: 0 0 20px; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 26px 22px;
+      }
+      .btn-primary {
+        display: block; width: 100%; border: none; border-radius: 999px;
+        background: linear-gradient(135deg, #f97ba3, var(--pink-deep));
+        color: #fff; font-size: 17px; font-weight: 700; letter-spacing: 0.06em;
+        padding: 14px 20px; box-shadow: 0 8px 20px rgba(214, 61, 110, 0.32);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .btn-primary:active { transform: scale(0.98); }
+      .btn-ghost {
+        display: block; width: 100%; border: 1.5px solid var(--pink); border-radius: 999px;
+        background: transparent; color: var(--pink-deep); font-size: 16px; font-weight: 700;
+        padding: 12px 20px;
+      }
+      .btn-ghost:active { background: var(--pink-pale); }
+      .hint { text-align: center; color: var(--ink-faint); font-size: 12.5px; line-height: 1.7; margin: 14px 4px 0; }
+      footer { text-align: center; color: var(--ink-faint); font-size: 12px; padding: 26px 20px 30px; line-height: 1.8; }
+
+      /* ---------- 口令页 ---------- */
+      .gate-card { margin-top: 8px; }
+      .code-input {
+        width: 100%; border: 1.5px solid var(--line); border-radius: 14px; background: var(--pink-pale);
+        font-size: 22px; font-weight: 700; letter-spacing: 0.5em; text-align: center;
+        padding: 14px 10px 14px calc(10px + 0.5em); color: var(--ink); outline: none; min-height: 56px;
+        margin-bottom: 16px;
+      }
+      .code-input:focus { border-color: var(--pink); background: var(--card); }
+      .code-input::placeholder { letter-spacing: 0.14em; font-size: 16px; font-weight: 400; color: var(--ink-faint); }
+      .gate-error {
+        display: none; color: var(--pink-deep); background: var(--pink-pale);
+        border: 1px solid var(--pink-soft); border-radius: 10px;
+        font-size: 14px; text-align: center; padding: 10px 12px; margin: 0 0 16px; line-height: 1.6;
+      }
+      .gate-error.show { display: block; }
+      .shake { animation: shake 0.4s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); }
+        40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+      }
+      .price-tag {
+        display: table; margin: 0 auto 16px; background: var(--pink-pale); color: var(--pink-deep);
+        border: 1px dashed var(--pink); border-radius: 999px; font-size: 13px; font-weight: 700; padding: 5px 14px;
+      }
+
+      /* ---------- 首页 ---------- */
+      .meta-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; }
+      .meta-chip {
+        background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
+        border-radius: 999px; font-size: 13px; padding: 7px 14px;
+      }
+      .level-preview { margin: 18px 0 22px; }
+      .level-preview p { text-align: center; color: var(--ink-soft); font-size: 13.5px; margin: 0 0 10px; }
+      .level-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .level-chips span {
+        background: var(--pink-pale); border: 1px solid var(--line); color: var(--pink-deep);
+        font-size: 13px; font-weight: 600; border-radius: 999px; padding: 6px 12px;
+      }
+
+      /* ---------- 答题 ---------- */
+      .progress-head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 8px; }
+      .progress-head .qcount { font-size: 14px; font-weight: 700; color: var(--pink-deep); }
+      .progress-head .qtotal { font-size: 12.5px; color: var(--ink-faint); }
+      .progress-bar { height: 8px; border-radius: 999px; background: var(--pink-soft); overflow: hidden; margin-bottom: 18px; }
+      .progress-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #f97ba3, var(--pink-deep)); transition: width 0.3s ease; }
+      .question-text { font-size: 19px; font-weight: 700; line-height: 1.65; margin: 2px 0 18px; }
+      .options { display: flex; flex-direction: column; gap: 11px; }
+      .option {
+        display: flex; align-items: flex-start; gap: 11px; text-align: left; width: 100%;
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+        padding: 14px 15px; font-size: 15.5px; line-height: 1.6; color: var(--ink);
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .option .opt-letter {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; margin-top: 1px;
+        background: var(--pink-pale); color: var(--pink-deep); font-size: 13.5px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .option.selected { border-color: var(--pink); background: var(--pink-pale); }
+      .option.selected .opt-letter { background: var(--pink-deep); color: #fff; }
+      .quiz-nav { margin-top: 18px; display: flex; justify-content: flex-start; }
+      .btn-back {
+        border: none; background: none; color: var(--ink-soft); font-size: 14.5px; padding: 10px 6px; min-height: 44px;
+      }
+      .btn-back[hidden] { display: none; }
+
+      /* ---------- 结果 ---------- */
+      .score-zone { text-align: center; padding: 8px 0 2px; }
+      .score-ring { position: relative; width: 168px; height: 168px; margin: 0 auto; }
+      .score-ring svg { transform: rotate(-90deg); }
+      .score-ring .ring-bg { stroke: var(--pink-soft); }
+      .score-ring .ring-fg { stroke: var(--pink-deep); stroke-linecap: round; transition: stroke-dashoffset 0.9s ease; }
+      .score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .score-num { font-size: 56px; font-weight: 800; line-height: 1; color: var(--pink-deep); }
+      .score-unit { font-size: 13px; color: var(--ink-soft); margin-top: 10px; letter-spacing: 0.12em; text-align: center; }
+      .level-name { text-align: center; font-size: 27px; font-weight: 800; margin: 14px 0 4px; }
+      .level-tagline { text-align: center; color: var(--pink-deep); font-size: 14.5px; font-weight: 600; margin: 0 0 6px; }
+      .result-block { margin-top: 16px; }
+      .result-block h3 {
+        font-size: 15px; margin: 0 0 8px; color: var(--pink-deep);
+        display: flex; align-items: center; gap: 8px;
+      }
+      .result-block h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+      .result-block p { font-size: 15px; line-height: 1.85; color: var(--ink); margin: 0; }
+      .result-actions { display: flex; flex-direction: column; gap: 11px; margin-top: 24px; }
+      .card-preview { display: none; margin-top: 18px; text-align: center; }
+      .card-preview.show { display: block; }
+      .card-preview img {
+        width: 100%; max-width: 330px; border-radius: 16px; border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      .card-preview .dl { margin-top: 12px; }
+      .bundle-note {
+        margin-top: 24px; text-align: center; color: var(--ink-faint); font-size: 12.5px; line-height: 1.8;
+        border-top: 1px dashed var(--line); padding-top: 16px;
+      }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translateX(-50%) translateY(16px); background: rgba(58, 26, 38, 0.94); color: #ffeef3;
+        font-size: 14px; padding: 11px 20px; border-radius: 999px; opacity: 0; pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease; z-index: 50; white-space: nowrap;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- 口令页 -->
+      <section id="screen-gate" class="screen">
+        <div class="heart-mark" aria-hidden="true">
+          <svg viewBox="0 0 54 48"><path d="M27 43C12 32 4 23.5 4 14.8 4 7.6 9.3 3 15.7 3 20.4 3 24.6 5.8 27 10c2.4-4.2 6.6-7 11.3-7C44.7 3 50 7.6 50 14.8 50 23.5 42 32 27 43z" fill="#f2608c"/></svg>
+        </div>
+        <h1 class="title">恋爱脑<span class="accent">指数</span>测试</h1>
+        <p class="subtitle">6 道生活情境题，测测你一谈恋爱<br />到底有多上头</p>
+        <div class="card gate-card" id="gate-card">
+          <div class="price-tag">输入口令，解锁你的恋爱脑报告</div>
+          <form id="gate-form" autocomplete="off">
+            <label for="code-input" style="position:absolute;left:-9999px;">请输入口令</label>
+            <input class="code-input" id="code-input" type="text" inputmode="numeric" pattern="[0-9]*"
+                   maxlength="4" placeholder="输入 4 位口令" enterkeyhint="go" />
+            <p class="gate-error" id="gate-error" role="alert">口令不对，请核对购买后收到的口令</p>
+            <button class="btn-primary" type="submit">进入测试</button>
+          </form>
+          <p class="hint">口令在购买后的自动发货里，输对就能测啦</p>
+        </div>
+      </section>
+
+      <!-- 测试首页 -->
+      <section id="screen-home" class="screen">
+        <div class="heart-mark" aria-hidden="true">
+          <svg viewBox="0 0 54 48"><path d="M27 43C12 32 4 23.5 4 14.8 4 7.6 9.3 3 15.7 3 20.4 3 24.6 5.8 27 10c2.4-4.2 6.6-7 11.3-7C44.7 3 50 7.6 50 14.8 50 23.5 42 32 27 43z" fill="#f2608c"/></svg>
+        </div>
+        <h1 class="title">恋爱脑<span class="accent">指数</span>测试</h1>
+        <p class="subtitle">深夜的消息、取消的约会、没回的对话框……<br />凭第一直觉选，最像你的那个答案</p>
+        <div class="meta-row">
+          <span class="meta-chip">共 6 题</span>
+          <span class="meta-chip">约 1 分钟</span>
+          <span class="meta-chip">满分 100 分</span>
+        </div>
+        <div class="card">
+          <div class="level-preview">
+            <p>测完你会落进这四档里的某一档</p>
+            <div class="level-chips">
+              <span>清醒理智型</span><span>适度心动型</span><span>深度上头型</span><span>恋爱脑晚期</span>
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-start" type="button">开始测试</button>
+          <p class="hint">没有对错，选最像你真实反应的那一个就好</p>
+        </div>
+      </section>
+
+      <!-- 答题页 -->
+      <section id="screen-quiz" class="screen">
+        <div class="progress-head">
+          <span class="qcount" id="q-count">第 1 题</span>
+          <span class="qtotal" id="q-total">共 6 题</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="card">
+          <p class="question-text" id="question-text"></p>
+          <div class="options" id="options"></div>
+          <div class="quiz-nav">
+            <button class="btn-back" id="btn-back" type="button" hidden>← 上一题</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 结果页 -->
+      <section id="screen-result" class="screen">
+        <div class="card">
+          <div class="score-zone">
+            <div class="score-ring">
+              <svg width="168" height="168" viewBox="0 0 168 168">
+                <circle class="ring-bg" cx="84" cy="84" r="74" fill="none" stroke-width="11" />
+                <circle class="ring-fg" id="ring-fg" cx="84" cy="84" r="74" fill="none" stroke-width="11"
+                        stroke-dasharray="464.96" stroke-dashoffset="464.96" />
+              </svg>
+              <div class="score-center">
+                <div class="score-num" id="score-num">0</div>
+              </div>
+            </div>
+            <div class="score-unit">恋爱脑指数 · 满分 100</div>
+          </div>
+          <h2 class="level-name" id="level-name"></h2>
+          <p class="level-tagline" id="level-tagline"></p>
+
+          <div class="result-block">
+            <h3>你的恋爱画像</h3>
+            <p id="level-desc"></p>
+          </div>
+          <div class="result-block">
+            <h3>你的闪光点</h3>
+            <p id="level-shine"></p>
+          </div>
+          <div class="result-block">
+            <h3>给你的提醒</h3>
+            <p id="level-tip"></p>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-primary" id="btn-card" type="button">生成结果卡片图</button>
+            <button class="btn-ghost" id="btn-copy" type="button">复制分享文案</button>
+            <button class="btn-ghost" id="btn-retest" type="button">重新测试</button>
+          </div>
+
+          <div class="card-preview" id="card-preview">
+            <img id="card-img" alt="我的恋爱脑指数结果卡片" />
+            <div class="dl">
+              <a id="card-download" class="btn-ghost" style="text-decoration:none;display:block;" href="#" download="恋爱脑指数结果卡.png">下载卡片图</a>
+              <p class="hint">手机上也可以长按图片保存到相册</p>
+            </div>
+          </div>
+
+          <p class="bundle-note">完整版还有恋爱人格、恋爱契合度、16型人格、宠物性格四个测试，打包更划算。</p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>本测试仅供娱乐，非专业评估，结果请勿当真哦</footer>
+    <div class="toast" id="toast" role="status"></div>
+    <canvas id="card-canvas" width="750" height="1080" style="display:none;"></canvas>
+
+    <script>
+      (function () {
+        "use strict";
+        var PASSCODE = "9256";
+        var STORAGE_KEY = "lianaizhi_unlocked_v1";
+        var SHARE_URL = "https://lianairengeceshi-10p3948q.maozi.io/lianaina/";
+
+        /* ---------------- 题目（原创） ----------------
+           每题四个选项，分值从低到高；六题满分合计 100 分。 */
+        var QUESTIONS = [
+          {
+            text: "晚上 11 点半，你刚躺下准备睡，TA 发来一句「睡了吗？」，你会？",
+            options: [
+              { text: "瞄一眼就放下手机，明天再回也不迟", points: 0 },
+              { text: "回一句「还没，你呢」，聊两句就互道晚安", points: 6 },
+              { text: "瞬间清醒，抱着手机聊到凌晨一点", points: 11 },
+              { text: "秒回加语音通话——困意是什么？TA 的声音比睡觉重要", points: 17 }
+            ]
+          },
+          {
+            text: "约会前一晚，TA 说临时要加班，明天的约会只能取消了。你的第一反应是？",
+            options: [
+              { text: "没事，改天再约，正好我也有自己的安排", points: 0 },
+              { text: "有一点小失落，但很快就调整好了", points: 5 },
+              { text: "一晚上都在想：是不是我哪里做得不好？", points: 11 },
+              { text: "连夜列好「哄 TA 开心计划」，第二天带着吃的去 TA 公司楼下等", points: 16 }
+            ]
+          },
+          {
+            text: "刷朋友圈时，你看到 TA 和一位异性同事一起吃饭的合照，你会？",
+            options: [
+              { text: "正常社交而已，划过去继续刷", points: 0 },
+              { text: "心里小小地酸一下，但不会去问", points: 6 },
+              { text: "放大照片研究对方，还翻了 TA 最近一周的动态找线索", points: 11 },
+              { text: "已经脑补完一整部电视剧，质问的小作文都打好草稿了", points: 17 }
+            ]
+          },
+          {
+            text: "TA 随口提了一句「最近有点想吃草莓蛋糕」，你会？",
+            options: [
+              { text: "记在心里，下次顺路看到再说", points: 0 },
+              { text: "周末约会的时候顺便买一块", points: 5 },
+              { text: "当天就绕路去买，送到 TA 手里看 TA 惊喜", points: 11 },
+              { text: "不光买蛋糕，还把那家店的菜单挨个试一遍，只为挑出 TA 最爱的那款", points: 16 }
+            ]
+          },
+          {
+            text: "你给 TA 发了一条消息，三个小时过去了还没等到回复，你会？",
+            options: [
+              { text: "忙自己的事，TA 看到自然会回", points: 0 },
+              { text: "偶尔瞄一眼手机，但该干嘛干嘛", points: 6 },
+              { text: "反复点开对话框，聊天记录都翻了好几遍", points: 11 },
+              { text: "一百种可能都想过了，连分手小作文的开头都写好了", points: 17 }
+            ]
+          },
+          {
+            text: "好朋友委婉地提醒你：「感觉 TA 对你没那么上心。」你会？",
+            options: [
+              { text: "认真听进去，冷静观察一段时间再判断", points: 0 },
+              { text: "嘴上说知道了，心里还是更愿意相信 TA", points: 6 },
+              { text: "立刻替 TA 找出三个理由，把朋友都说服了", points: 11 },
+              { text: "朋友懂什么！转头给 TA 发个红包表忠心，我们的感情不需要外人评价", points: 17 }
+            ]
+          }
+        ];
+
+        /* ---------------- 等级（原创解析） ---------------- */
+        var LEVELS = [
+          {
+            min: 0, max: 25, name: "清醒理智型",
+            tagline: "心动归心动，脑子永远在线",
+            cardLine: "喜欢不会让你乱了阵脚，爱得轻松、清醒又有边界感。",
+            desc: "你是朋友圈里公认的「人间清醒」：喜欢一个人不会让你乱了阵脚，TA 回消息慢一点，你该工作工作、该睡觉睡觉。感情在你的生活里是加分项，不是必修课——先把自己的日子过好，再谈要不要多一个人。",
+            shine: "情绪稳定、边界感强，不内耗也不黏人。和你相处没有压力，你给的爱是轻松的、留有余地的，这种松弛感反而最容易让对方越相处越上头。",
+            tip: "清醒是好事，但偶尔也可以卸下盔甲：喜欢就大方说，想念就主动找。把心动藏得太好，对方可能会误以为你根本不在乎哦。"
+          },
+          {
+            min: 26, max: 50, name: "适度心动型",
+            tagline: "会上头，也会自己踩刹车",
+            cardLine: "会上头，也会自己踩刹车，有温度又有分寸的恋爱体质。",
+            desc: "你的心动开关很灵敏：深夜的一句「睡了吗」能让你嘴角上扬，TA 随口提的小心愿你也会悄悄记下来。但你上头归上头，心里始终有一杆秤——热乎劲儿过了，日子还是要照常过，朋友、工作、爱好一个都不会落下。",
+            shine: "既有温度又有分寸，是最让人舒服的恋爱体质。你愿意为对方花心思，也懂得给彼此留空间，甜的时候很甜，稳的时候很稳。",
+            tip: "你的小情绪大多能自己消化，但别什么都憋着。偶尔的不安和在意说出来不是矫情，是给对方一个靠近你的机会。"
+          },
+          {
+            min: 51, max: 75, name: "深度上头型",
+            tagline: "一恋爱，TA 就排进人生优先级前三",
+            cardLine: "一心动就全力以赴，TA 随口提的小心愿，你都记在心上。",
+            desc: "只要心动了，你的世界就会自动围着 TA 转：TA 的一句随口话你能记一周，TA 没回消息你能脑补三集连续剧。朋友约你十次有八次推掉，理由永远是「我要陪 TA」。爱得投入是真的，容易把自己弄丢也是真的。",
+            shine: "真诚热烈、行动力拉满。被你喜欢的人是幸福的：你会把 TA 的喜好记得比自己的还清楚，仪式感和惊喜从不缺席，这份用心谁都感受得到。",
+            tip: "下次想为 TA 推掉自己安排的时候，先停三秒问问自己：这件事我本来想不想做？把生活的主线留给自己，恋爱才不会一有风吹草动就全线崩盘。"
+          },
+          {
+            min: 76, max: 100, name: "恋爱脑晚期",
+            tagline: "TA 的一条消息，能决定你一整天的心情",
+            cardLine: "爱得毫无保留、热烈又长情，只是别忘了先照顾好自己。",
+            desc: "恭喜你，测出了本测试的「天花板」：TA 秒回你能开心到转圈，TA 晚回十分钟你已经写好分手小作文。你的情绪遥控器基本交到了对方手里，朋友劝你清醒一点，你转头就能替 TA 找好三个理由——爱得纯粹，也爱得有点费自己。",
+            shine: "爱得毫无保留、专注又长情。在这个大家都很「理性」的时代，你这种全心全意、认定一个人就掏心掏肺的劲儿，其实特别珍贵，值得被好好珍惜。",
+            tip: "认真说一句：先把遥控器拿回来一半。每天留一点时间只做让自己开心的事——运动、爱好、见朋友。当你自己的世界足够热闹，TA 的消息就只是锦上添花，而不是晴雨表啦。"
+          }
+        ];
+
+        /* ---------------- 屏幕切换 ---------------- */
+        var screens = {
+          gate: document.getElementById("screen-gate"),
+          home: document.getElementById("screen-home"),
+          quiz: document.getElementById("screen-quiz"),
+          result: document.getElementById("screen-result")
+        };
+        function show(name) {
+          Object.keys(screens).forEach(function (k) {
+            screens[k].classList.toggle("active", k === name);
+          });
+          window.scrollTo(0, 0);
+        }
+
+        /* ---------------- Toast ---------------- */
+        var toastEl = document.getElementById("toast");
+        var toastTimer = null;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+        }
+
+        /* ---------------- 口令 ---------------- */
+        var gateForm = document.getElementById("gate-form");
+        var codeInput = document.getElementById("code-input");
+        var gateError = document.getElementById("gate-error");
+        var gateCard = document.getElementById("gate-card");
+
+        function isUnlocked() {
+          try { return window.localStorage.getItem(STORAGE_KEY) === "1"; } catch (e) { return false; }
+        }
+        function markUnlocked() {
+          try { window.localStorage.setItem(STORAGE_KEY, "1"); } catch (e) { /* 忽略：本次会话内仍可继续 */ }
+        }
+        gateForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var val = (codeInput.value || "").replace(/\s+/g, "");
+          if (val === PASSCODE) {
+            gateError.classList.remove("show");
+            markUnlocked();
+            show("home");
+          } else {
+            gateError.classList.add("show");
+            gateCard.classList.remove("shake");
+            void gateCard.offsetWidth;
+            gateCard.classList.add("shake");
+            codeInput.select();
+          }
+        });
+
+        /* ---------------- 答题 ---------------- */
+        var current = 0;
+        var answers = []; // 每题选中的选项下标
+        var advancing = false;
+        var qCount = document.getElementById("q-count");
+        var qTotal = document.getElementById("q-total");
+        var progressFill = document.getElementById("progress-fill");
+        var questionText = document.getElementById("question-text");
+        var optionsBox = document.getElementById("options");
+        var btnBack = document.getElementById("btn-back");
+        var LETTERS = ["A", "B", "C", "D"];
+
+        function renderQuestion() {
+          var q = QUESTIONS[current];
+          qCount.textContent = "第 " + (current + 1) + " 题";
+          qTotal.textContent = "共 " + QUESTIONS.length + " 题";
+          progressFill.style.width = ((current) / QUESTIONS.length * 100) + "%";
+          questionText.textContent = q.text;
+          optionsBox.innerHTML = "";
+          q.options.forEach(function (opt, idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option" + (answers[current] === idx ? " selected" : "");
+            var letter = document.createElement("span");
+            letter.className = "opt-letter";
+            letter.textContent = LETTERS[idx];
+            var txt = document.createElement("span");
+            txt.textContent = opt.text;
+            btn.appendChild(letter);
+            btn.appendChild(txt);
+            btn.addEventListener("click", function () { choose(idx); });
+            optionsBox.appendChild(btn);
+          });
+          btnBack.hidden = current === 0;
+        }
+
+        function choose(idx) {
+          if (advancing) return;
+          answers[current] = idx;
+          var nodes = optionsBox.querySelectorAll(".option");
+          nodes.forEach(function (n, i) { n.classList.toggle("selected", i === idx); });
+          advancing = true;
+          setTimeout(function () {
+            advancing = false;
+            if (current < QUESTIONS.length - 1) {
+              current++;
+              renderQuestion();
+            } else {
+              progressFill.style.width = "100%";
+              showResult();
+            }
+          }, 300);
+        }
+
+        btnBack.addEventListener("click", function () {
+          if (current > 0) { current--; renderQuestion(); }
+        });
+
+        document.getElementById("btn-start").addEventListener("click", function () {
+          current = 0; answers = [];
+          show("quiz");
+          renderQuestion();
+        });
+
+        /* ---------------- 结果 ---------------- */
+        var finalScore = 0;
+        var finalLevel = null;
+        var ringFg = document.getElementById("ring-fg");
+        var CIRC = 464.96;
+
+        function computeScore() {
+          var sum = 0;
+          QUESTIONS.forEach(function (q, i) {
+            var idx = answers[i];
+            if (typeof idx === "number") sum += q.options[idx].points;
+          });
+          return Math.max(0, Math.min(100, sum));
+        }
+        function levelFor(score) {
+          for (var i = 0; i < LEVELS.length; i++) {
+            if (score >= LEVELS[i].min && score <= LEVELS[i].max) return LEVELS[i];
+          }
+          return LEVELS[LEVELS.length - 1];
+        }
+
+        function showResult() {
+          finalScore = computeScore();
+          finalLevel = levelFor(finalScore);
+          document.getElementById("score-num").textContent = finalScore;
+          document.getElementById("level-name").textContent = finalLevel.name;
+          document.getElementById("level-tagline").textContent = finalLevel.tagline;
+          document.getElementById("level-desc").textContent = finalLevel.desc;
+          document.getElementById("level-shine").textContent = finalLevel.shine;
+          document.getElementById("level-tip").textContent = finalLevel.tip;
+          document.getElementById("card-preview").classList.remove("show");
+          show("result");
+          ringFg.style.strokeDashoffset = CIRC;
+          setTimeout(function () {
+            ringFg.style.strokeDashoffset = (CIRC * (1 - finalScore / 100)).toFixed(2);
+          }, 60);
+        }
+
+        document.getElementById("btn-retest").addEventListener("click", function () {
+          current = 0; answers = [];
+          show("quiz");
+          renderQuestion();
+        });
+
+        /* ---------------- 复制分享文案 ---------------- */
+        document.getElementById("btn-copy").addEventListener("click", function () {
+          var text = "我的恋爱脑指数是" + finalScore + "分，" + finalLevel.name + "！你呢？👉 " + SHARE_URL;
+          function done() { toast("分享文案已复制，快去晒一晒吧"); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { toast("复制失败，请长按手动复制"); }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+
+        /* ---------------- 结果卡片图（Canvas） ---------------- */
+        function drawHeart(ctx, cx, cy, size, color) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(size / 50, size / 50);
+          ctx.beginPath();
+          ctx.moveTo(0, 16);
+          ctx.bezierCurveTo(-26, -2, -25, -24, -11, -24);
+          ctx.bezierCurveTo(-4, -24, 0, -20, 0, -15);
+          ctx.bezierCurveTo(0, -20, 4, -24, 11, -24);
+          ctx.bezierCurveTo(25, -24, 26, -2, 0, 16);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.restore();
+        }
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+          var chars = text.split("");
+          var line = "";
+          var lines = 0;
+          for (var i = 0; i < chars.length; i++) {
+            var test = line + chars[i];
+            if (ctx.measureText(test).width > maxWidth && line) {
+              ctx.fillText(line, x, y);
+              y += lineHeight;
+              lines++;
+              if (maxLines && lines >= maxLines) return y;
+              line = chars[i];
+            } else {
+              line = test;
+            }
+          }
+          if (line) { ctx.fillText(line, x, y); y += lineHeight; }
+          return y;
+        }
+
+        document.getElementById("btn-card").addEventListener("click", function () {
+          var canvas = document.getElementById("card-canvas");
+          var ctx = canvas.getContext("2d");
+          var W = canvas.width, H = canvas.height;
+
+          var grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, "#fff0f4");
+          grad.addColorStop(1, "#ffd9e4");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 装饰爱心
+          drawHeart(ctx, 84, 96, 44, "rgba(242,96,140,0.20)");
+          drawHeart(ctx, 672, 130, 30, "rgba(242,96,140,0.16)");
+          drawHeart(ctx, 640, 880, 40, "rgba(242,96,140,0.14)");
+          drawHeart(ctx, 96, 920, 26, "rgba(242,96,140,0.18)");
+
+          // 白色主卡
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          var r = 36, x0 = 45, y0 = 50, w0 = W - 90, h0 = H - 100;
+          ctx.moveTo(x0 + r, y0);
+          ctx.arcTo(x0 + w0, y0, x0 + w0, y0 + h0, r);
+          ctx.arcTo(x0 + w0, y0 + h0, x0, y0 + h0, r);
+          ctx.arcTo(x0, y0 + h0, x0, y0, r);
+          ctx.arcTo(x0, y0, x0 + w0, y0, r);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.textAlign = "center";
+          drawHeart(ctx, W / 2, 168, 54, "#f2608c");
+
+          ctx.fillStyle = "#4a2530";
+          ctx.font = "800 44px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.fillText("恋爱脑指数测试", W / 2, 258);
+
+          ctx.fillStyle = "#b58a98";
+          ctx.font = "26px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.fillText("我的恋爱脑指数是", W / 2, 348);
+
+          ctx.fillStyle = "#d63d6e";
+          ctx.font = "800 190px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.fillText(String(finalScore), W / 2, 545);
+          ctx.font = "600 30px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.fillStyle = "#8a5a68";
+          ctx.fillText("分 · 满分 100", W / 2, 600);
+
+          // 等级胶囊
+          var levelText = finalLevel.name;
+          ctx.font = "800 46px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          var tw = ctx.measureText(levelText).width + 72;
+          var pillX = (W - tw) / 2, pillY = 648;
+          ctx.fillStyle = "#fff0f4";
+          ctx.beginPath();
+          ctx.moveTo(pillX + 39, pillY);
+          ctx.arcTo(pillX + tw, pillY, pillX + tw, pillY + 78, 39);
+          ctx.arcTo(pillX + tw, pillY + 78, pillX, pillY + 78, 39);
+          ctx.arcTo(pillX, pillY + 78, pillX, pillY, 39);
+          ctx.arcTo(pillX, pillY, pillX + tw, pillY, 39);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#d63d6e";
+          ctx.fillText(levelText, W / 2, pillY + 55);
+
+          ctx.fillStyle = "#d63d6e";
+          ctx.font = "600 30px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(finalLevel.tagline, W / 2, 792);
+
+          ctx.fillStyle = "#4a2530";
+          ctx.font = "29px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.textAlign = "left";
+          wrapText(ctx, finalLevel.cardLine, 105, 856, W - 210, 46, 2);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#b58a98";
+          ctx.font = "24px 'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+          ctx.fillText("你呢？快来测测你的恋爱脑指数", W / 2, 952);
+          ctx.fillText("仅供娱乐 · 非专业评估", W / 2, 994);
+
+          var url = canvas.toDataURL("image/png");
+          var img = document.getElementById("card-img");
+          img.src = url;
+          var dl = document.getElementById("card-download");
+          dl.href = url;
+          document.getElementById("card-preview").classList.add("show");
+          toast("结果卡片已生成，点下方按钮下载");
+          setTimeout(function () {
+            document.getElementById("card-preview").scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 80);
+        });
+
+        /* ---------------- 初始化 ---------------- */
+        if (isUnlocked()) {
+          show("home");
+        } else {
+          show("gate");
+          setTimeout(function () { try { codeInput.focus(); } catch (e) {} }, 250);
+        }
+      })();
+    </script>
+  </body>
+</html>
