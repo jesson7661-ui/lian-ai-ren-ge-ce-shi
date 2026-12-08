@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>恋爱人格测试</title>
+<style>
+:root {
+--bg: #fdf3f1;
+--bg-soft: #fbe7e2;
+--surface: #fffaf8;
+--surface-2: #fdeee9;
+--ink: #33191f;
+--ink-2: #6f4a52;
+--ink-3: #9a737c;
+--accent: #d93a56;
+--accent-deep: #b02340;
+--accent-soft: #fbd9de;
+--gold: #c98a2e;
+--line: #f0d5cf;
+--shadow: 0 18px 44px rgba(150, 45, 70, 0.14);
+--radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #1d1114;
+--bg-soft: #2a171c;
+--surface: #2b181e;
+--surface-2: #382027;
+--ink: #fbe9e6;
+--ink-2: #d9aeb2;
+--ink-3: #a97f87;
+--accent: #f2607c;
+--accent-deep: #ff8299;
+--accent-soft: #4a2430;
+--gold: #e0aa4e;
+--line: #4a2b33;
+--shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+}
+* { box-sizing: border-box;}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+background:
+radial-gradient(560px 380px at 88% -60px, var(--bg-soft), transparent 70%),
+radial-gradient(480px 340px at -120px 55%, var(--bg-soft), transparent 70%),
+var(--bg);
+color: var(--ink);
+min-height: 100vh;
+line-height: 1.65;
+}
+button { font-family: inherit; cursor: pointer; min-height: 44px;}
+.wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 56px;}
+
+/* ---------- screens ---------- */
+.screen { display: none;}
+.screen.active { display: block; animation: fadeIn 0.35s ease both;}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none;}}
+@media (prefers-reduced-motion: reduce) {
+.screen.active { animation: none;}
+* { transition: none!important;}
+}
+
+/* ---------- intro ---------- */
+.badge-row { display: flex; justify-content: center; margin-bottom: 18px;}
+.badge {
+display: inline-flex; align-items: center; gap: 7px;
+border: 1px solid var(--line); background: var(--surface);
+color: var(--accent-deep); font-size: 13px; font-weight: 700;
+padding: 6px 14px; border-radius: 999px;
+}
+.badge svg { width: 15px; height: 15px;}
+h1.title {
+font-family: "Noto Serif SC", serif; font-weight: 900;
+font-size: clamp(38px, 9vw, 54px); line-height: 1.18;
+text-align: center; margin: 0 0 14px; letter-spacing: 0.02em;
+}
+h1.title.hl { color: var(--accent);}
+.lede { text-align: center; color: var(--ink-2); font-size: 16px; margin: 0 auto 26px; max-width: 30em;}
+.meta-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px;}
+.meta-chip {
+background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+padding: 9px 16px; font-size: 14px; color: var(--ink-2);
+display: inline-flex; align-items: center; gap: 7px;
+}
+.meta-chip b { color: var(--ink); font-size: 15px;}
+.meta-chip svg { width: 16px; height: 16px; color: var(--accent); flex: none;}
+.types-preview {
+background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+padding: 20px 20px 8px; box-shadow: var(--shadow); margin-bottom: 28px;
+}
+.types-preview h2 { font-size: 14px; margin: 0 0 14px; color: var(--ink-3); font-weight: 700; letter-spacing: 0.08em;}
+.type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px;}
+.type-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line);}
+.type-item:nth-last-child(-n+2) { border-bottom: none;}
+.type-dot { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; color: #fff;}
+.type-dot svg { width: 18px; height: 18px;}
+.type-item.t-name { font-weight: 700; font-size: 15px;}
+.type-item.t-sub { font-size: 12px; color: var(--ink-3); line-height: 1.4;}
+@media (max-width: 460px) {.type-grid { grid-template-columns: 1fr;}.type-item:nth-last-child(-n+2) { border-bottom: 1px dashed var(--line);}.type-item:last-child { border-bottom: none;}}
+.btn-primary {
+display: block; width: 100%; border: none; border-radius: 14px;
+background: var(--accent); color: #fff; font-size: 18px; font-weight: 700;
+padding: 16px 20px; box-shadow: 0 10px 24px rgba(217, 58, 86, 0.32);
+transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn-primary:hover { background: var(--accent-deep);}
+.btn-primary:active { transform: scale(0.985);}
+.fineprint { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 16px;}
+
+/* ---------- quiz ---------- */
+.quiz-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px;}
+.btn-back {
+border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+border-radius: 10px; padding: 8px 14px; font-size: 14px; min-height: 40px;
+display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-back:disabled { opacity: 0.35; cursor: default;}
+.q-count { margin-left: auto; font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums;}
+.q-count b { color: var(--accent); font-size: 17px;}
+.progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-bottom: 30px;}
+.progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.35s ease; width: 0%;}
+.q-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 22px;}
+.q-tag { font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 10px;}
+.q-text { font-family: "Noto Serif SC", serif; font-size: clamp(20px, 5.4vw, 24px); font-weight: 700; line-height: 1.5; margin: 0 0 22px;}
+.options { display: grid; gap: 11px;}
+.opt {
+text-align: left; width: 100%; border: 1.5px solid var(--line); background: var(--surface);
+border-radius: 13px; padding: 14px 16px; font-size: 15.5px; color: var(--ink);
+display: flex; align-items: center; gap: 12px; min-height: 52px;
+transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+.opt:hover { border-color: var(--accent);}
+.opt:active { transform: scale(0.99);}
+.opt.letter {
+flex: none; width: 28px; height: 28px; border-radius: 50%;
+border: 1.5px solid var(--line); display: grid; place-items: center;
+font-size: 13px; font-weight: 700; color: var(--ink-3);
+}
+.opt.picked { border-color: var(--accent); background: var(--accent-soft);}
+.opt.picked.letter { background: var(--accent); border-color: var(--accent); color: #fff;}
+.quiz-tip { text-align: center; color: var(--ink-3); font-size: 13px; margin-top: 18px;}
+
+/* ---------- result ---------- */
+.result-hero {
+border-radius: var(--radius); padding: 30px 24px 26px; text-align: center;
+color: #fff; position: relative; overflow: hidden; margin-bottom: 18px;
+box-shadow: var(--shadow);
+}
+.result-hero::after {
+content: ""; position: absolute; right: -46px; top: -46px; width: 170px; height: 170px;
+border-radius: 50%; background: rgba(255,255,255,0.14);
+}
+.result-hero::before {
+content: ""; position: absolute; left: -30px; bottom: -56px; width: 130px; height: 130px;
+border-radius: 50%; background: rgba(255,255,255,0.1);
+}
+.r-eyebrow { font-size: 13px; letter-spacing: 0.22em; opacity: 0.85; margin-bottom: 8px; position: relative; z-index: 1;}
+.r-name { font-family: "Noto Serif SC", serif; font-size: clamp(32px, 8.4vw, 44px); font-weight: 900; margin: 0 0 8px; position: relative; z-index: 1;}
+.r-tagline { font-size: 15.5px; opacity: 0.94; margin: 0; position: relative; z-index: 1;}
+.r-icon {
+width: 62px; height: 62px; margin: 0 auto 14px; border-radius: 50%;
+background: rgba(255,255,255,0.2); display: grid; place-items: center; position: relative; z-index: 1;
+}
+.r-icon svg { width: 30px; height: 30px;}
+.card {
+background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.card h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px;}
+.card h3 svg { width: 18px; height: 18px; color: var(--accent); flex: none;}
+.card p { margin: 0 0 10px; color: var(--ink-2); font-size: 15px;}
+.card p:last-child { margin-bottom: 0;}
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px;}
+.tag { background: var(--surface-2); color: var(--accent-deep); border-radius: 999px; padding: 5px 13px; font-size: 13.5px; font-weight: 500;}
+.dims { display: grid; gap: 13px;}
+.dim-row { display: grid; grid-template-columns: 86px 1fr 34px; align-items: center; gap: 10px; font-size: 13.5px;}
+.dim-row.d-name { color: var(--ink-2);}
+.dim-track { display: block; height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden;}
+.dim-fill { display: block; height: 100%; border-radius: 99px; background: var(--accent); width: 0%; transition: width 0.8s ease;}
+.dim-row.d-val { text-align: right; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums;}
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+@media (max-width: 560px) {.two-col { grid-template-columns: 1fr;}}
+.list-plain { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px;}
+.list-plain li { display: flex; gap: 9px; font-size: 14.5px; color: var(--ink-2);}
+.list-plain li svg { width: 17px; height: 17px; flex: none; margin-top: 3px;}
+.match-box { display: flex; gap: 14px; align-items: flex-start;}
+.match-dot { width: 48px; height: 48px; border-radius: 14px; flex: none; display: grid; place-items: center; color: #fff;}
+.match-dot svg { width: 24px; height: 24px;}
+.match-box.m-name { font-weight: 700; font-size: 16.5px; margin-bottom: 3px;}
+.match-box p { margin: 0;}
+.actions { display: grid; gap: 11px; margin-top: 22px;}
+.btn-ghost {
+width: 100%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+border-radius: 13px; padding: 13px 18px; font-size: 15.5px; font-weight: 700;
+display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-ghost svg { width: 18px; height: 18px; color: var(--accent);}
+.btn-ghost:hover { border-color: var(--accent);}
+.toast {
+position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+background: var(--ink); color: var(--bg); font-size: 14px; padding: 11px 20px;
+border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 50;
+max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%);}
+footer { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 34px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ======== INTRO ======== -->
+<section class="screen active" id="screen-intro">
+<div class="badge-row">
+<span class="badge">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" opacity="0"/><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>
+情感人格测评 · 娱乐向
+</span>
+</div>
+<h1 class="title">测测你的<br /><span class="hl">恋爱人格</span>是哪一种</h1>
+<p class="lede">12 道生活情境题，没有对错，只看你的第一反应。测完你会知道：你在恋爱里最真实的样子、最容易踩的坑，以及谁最适合你。</p>
+<div class="meta-row">
+<span class="meta-chip">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+<b>12 道题</b>
+</span>
+<span class="meta-chip">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+约 <b>3 分钟</b>
+</span>
+<span class="meta-chip">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21C7 16.8 3 13.5 3 9.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.8c0 3.7-4 7-9 11.2z"/></svg>
+<b>6 种</b>恋爱人格
+</span>
+</div>
+
+<div class="types-preview">
+<h2>你可能是其中一种</h2>
+<div class="type-grid" id="typeGrid"></div>
+</div>
+
+<button class="btn-primary" id="btnStart">开始测试</button>
+<p class="fineprint">凭直觉选，别想太多——第一反应最接近真实的你。</p>
+</section>
+
+<!-- ======== QUIZ ======== -->
+<section class="screen" id="screen-quiz">
+<div class="quiz-head">
+<button class="btn-back" id="btnPrev">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+上一题
+</button>
+<span class="q-count"><b id="qNow">1</b> / 12</span>
+</div>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div class="q-card">
+<div class="q-tag" id="qTag">情境一</div>
+<p class="q-text" id="qText"></p>
+<div class="options" id="qOptions"></div>
+</div>
+<p class="quiz-tip">选完自动进入下一题，可随时返回修改</p>
+</section>
+
+<!-- ======== RESULT ======== -->
+<section class="screen" id="screen-result">
+<div class="result-hero" id="resultHero">
+<div class="r-icon" id="rIcon"></div>
+<div class="r-eyebrow">你的恋爱人格是</div>
+<h2 class="r-name" id="rName"></h2>
+<p class="r-tagline" id="rTagline"></p>
+</div>
+
+<div class="card">
+<h3>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+人格画像
+</h3>
+<p id="rDesc"></p>
+<div class="tag-row" id="rTags"></div>
+</div>
+
+<div class="card">
+<h3>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+你的恋爱维度
+</h3>
+<div class="dims" id="rDims"></div>
+</div>
+
+<div class="two-col">
+<div class="card">
+<h3>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2.8-2.8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+你的闪光点
+</h3>
+<ul class="list-plain" id="rStrengths"></ul>
+</div>
+<div class="card">
+<h3>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2.5 20h19z"/><path d="M12 10v4M12 17.2h.01"/></svg>
+容易踩的坑
+</h3>
+<ul class="list-plain" id="rPitfalls"></ul>
+</div>
+</div>
+
+<div class="card">
+<h3>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21C7 16.8 3 13.5 3 9.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.8c0 3.7-4 7-9 11.2z"/></svg>
+最适合你的另一半
+</h3>
+<div class="match-box">
+<div class="match-dot" id="mDot"></div>
+<div>
+<div class="m-name" id="mName"></div>
+<p id="mDesc"></p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg>
+给你的一句提醒
+</h3>
+<p id="rAdvice"></p>
+</div>
+
+<div class="actions">
+<button class="btn-primary" id="btnCard">保存结果卡片</button>
+<button class="btn-ghost" id="btnCopy">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+复制结果文案，发给 TA 测一测
+</button>
+<button class="btn-ghost" id="btnRestart">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+重新测试
+</button>
+</div>
+</section>
+
+<footer>本测试为娱乐向人格趣味测评，题目与解析均为原创，不构成专业心理评估。</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="cardCanvas" width="750" height="1050" style="display:none"></canvas>
+
+<script>
+var ICONS = {
+flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3-2-5.4-3.5-7C14 6.8 13 5 13 2c-3 2-5.5 4.8-5.7 8C6.2 9.4 5.5 8.4 5.2 7 3.9 8.6 3 10.6 3 13c0 5 3.6 9 9 9z"/></svg>',
+shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 16.4c-2.3-1.5-3.4-2.7-3.4-4.1 0-1.1.8-2 1.9-2 .6 0 1.1.3 1.5.8.4-.5.9-.8 1.5-.8 1.1 0 1.9.9 1.9 2 0 1.4-1.1 2.6-3.4 4.1z" fill="currentColor" stroke="none"/></svg>',
+compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M2 12h13a3 3 0 1 1-3 3"/><path d="M4 16h6"/></svg>',
+moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/><path d="M18.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none"/></svg>',
+waves: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8c2.7 0 2.7 2.5 5.3 2.5S10 8 12.7 8 15.3 10.5 18 10.5 20.7 8 22 8"/><path d="M2 15c2.7 0 2.7 2.5 5.3 2.5S10 15 12.7 15s2.6 2.5 5.3 2.5S20.7 15 22 15"/><circle cx="17" cy="4.5" r="1" fill="currentColor" stroke="none"/></svg>',
+check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--gold)"><path d="M12 5v9M12 17.8h.01"/><circle cx="12" cy="12" r="9.2"/></svg>'
+};
+
+var TYPES = {
+passion: {
+name: "热烈追光型",
+short: "爱得直接，心动就行动",
+color: "#e0483e",
+color2: "#f07a4a",
+icon: "flame",
+tagline: "心动从不藏着，爱就爱得轰轰烈烈",
+desc: "你对感情的态度是「喜欢就去争取」。心动对你来说不是秘密，你愿意主动靠近、主动表达，也享受被热烈回应的感觉。你的爱像夏天的太阳，靠近你的人很难不被感染。和你在一起不会无聊，但你的热情来得快，也需要对方接得住。",
+tags: ["主动出击", "表达欲强", "行动派", "感染力强"],
+dims: { "表达欲": 95, "亲密需求": 82, "安全感需求": 55, "独立性": 48, "理想主义": 70},
+strengths: ["喜欢就说出口，不让对方猜来猜去", "约会点子多，相处永远有新鲜感", "情绪来得快去得也快，不记隔夜仇"],
+pitfalls: ["三分钟热度，热情退潮时容易自我怀疑", "对方回应慢一点，就开始脑补「是不是不喜欢我」", "太用力反而吓跑慢热的人"],
+match: "guardian",
+matchNote: "你需要一个接得住热情、又不会被你吓跑的人。温柔守护型不抢你的节奏，却总在你冲太快时稳稳托住你——你的热烈有回应，他的踏实有着落。",
+advice: "热情是你的天赋，但真正的长久靠的不是一直燃烧，而是学会在平淡的日子里也确认彼此。慢一点，爱反而走得更远。"
+},
+guardian: {
+name: "温柔守护型",
+short: "不说大话，爱在细节里",
+color: "#3d8b6d",
+color2: "#63b58d",
+icon: "shield",
+tagline: "不说太多情话，但你需要时我一直在",
+desc: "你表达爱的方式是行动：记得对方随口提过的喜好，在 TA 生病时出现，在深夜留一盏灯。你不追求轰轰烈烈，只想把日子过成安心的样子。你的爱不张扬，却最有分量——被你爱着的人，往往后知后觉地发现，自己早就被照顾得很好。",
+tags: ["行动派", "靠谱踏实", "记性超好", "长情"],
+dims: { "表达欲": 55, "亲密需求": 78, "安全感需求": 80, "独立性": 60, "理想主义": 45},
+strengths: ["答应的事一定做到，信任感拉满", "擅长照顾人情绪，相处起来很舒服", "认定一个人就很难变心"],
+pitfalls: ["付出太多却不说，委屈都自己消化", "容易把「照顾」变成单方面付出，忘了自己也需要被爱", "不擅长拒绝，累了也硬撑"],
+match: "passion",
+matchNote: "你习惯付出，却不太会索取。热烈追光型会把你不好意思说出口的爱，大大方方说出来、秀出来——你给的安稳有了回声，你的付出会被看见。",
+advice: "爱不是一个人的值班表。偶尔把「我没事」换成「我今天有点累」，对方才有机会反过来照顾你。被需要之外，你也值得被宠爱。"
+},
+rational: {
+name: "理性克制型",
+short: "慢热深情，想清楚才投入",
+color: "#3e6da3",
+color2: "#5d8fc4",
+icon: "compass",
+tagline: "不轻易动心，但动心就是认真",
+desc: "你对感情有自己的节奏：先观察、再了解、最后才投入。你不相信一见钟情式的冲动，更看重三观、习惯和长期相处的可能性。你的爱不热烈外放，却极其稳定——一旦认定，你会用近乎规划人生的认真去经营这段关系。",
+tags: ["慢热", "重承诺", "逻辑在线", "长期主义"],
+dims: { "表达欲": 42, "亲密需求": 58, "安全感需求": 72, "独立性": 78, "理想主义": 38},
+strengths: ["情绪稳定，很少冲动做决定", "承诺过的都会兑现，说到做到", "能理性处理矛盾，不冷战不翻旧账"],
+pitfalls: ["想太多做太少，心意传不到对方那里", "用「为你好」代替「我想你」，表达太含蓄", "过度分析，把心动也拆成了利弊表"],
+match: "sensitive",
+matchNote: "你的世界讲逻辑，细腻敏感型讲感受——听起来相反，却正好互补。TA 能读懂你没说出口的在乎，你能给 TA 最稀缺的东西：一份不会忽冷忽热的确定感。",
+advice: "感情里有些事没有标准答案。试着把分析放一放，偶尔跟着感觉走一次——你会发现，心动不需要先通过可行性评估。"
+},
+free: {
+name: "自由独立型",
+short: "爱你，但我首先是我自己",
+color: "#7d5ba6",
+color2: "#a583cc",
+icon: "wind",
+tagline: "亲密也要有呼吸感，爱是并肩不是捆绑",
+desc: "你珍惜感情，但更珍惜自己的完整。你需要独处的时间、自己的朋友和没被打扰的爱好，黏人的关系会让你想逃。你的爱是成年人的爱：我很好，你也很好，我们在一起是锦上添花，而不是互相拯救。",
+tags: ["边界感强", "需要空间", "自给自足", "不黏人"],
+dims: { "表达欲": 50, "亲密需求": 40, "安全感需求": 45, "独立性": 96, "理想主义": 52},
+strengths: ["情绪自给自足，不给对方压力", "生活丰富有趣，永远有自己的世界", "尊重对方的空间，相处不窒息"],
+pitfalls: ["太独立，对方会觉得「你好像不需要我」", "遇到问题先自己扛，错过被陪伴的机会", "需要空间时直接消失，不解释会让人不安"],
+match: "romantic",
+matchNote: "浪漫幻想型向往童话般的爱情，而你能给 TA 的是最健康的版本：有仪式感但不窒息，有心动但各自完整。TA 的浪漫点亮你的日常，你的分寸让浪漫落了地。",
+advice: "独立不等于不需要任何人。偶尔示弱、偶尔依赖，不是丢掉自己，而是给对方一个走进你世界的入口。"
+},
+romantic: {
+name: "浪漫幻想型",
+short: "相信童话，要爱得像电影",
+color: "#c94f8e",
+color2: "#e87fae",
+icon: "moon",
+tagline: "日子可以平凡，但爱必须有心动和仪式感",
+desc: "你对爱情有画面感：一起看海、在纪念日收到惊喜、被坚定地选择。你相信命中注定，也愿意为爱付出浪漫的努力。你的爱细腻又浓烈，能把普通的日子过出光。和你在一起的人，会被你重新教会什么是心动。",
+tags: ["仪式感", "相信缘分", "氛围感", "专一深情"],
+dims: { "表达欲": 78, "亲密需求": 85, "安全感需求": 68, "独立性": 42, "理想主义": 97},
+strengths: ["擅长制造惊喜和纪念日氛围", "专一且投入，认定了就全心全意", "共情力强，懂对方的小情绪"],
+pitfalls: ["期待太高，现实稍微平淡就失落", "容易把影视剧的桥段当成感情标准", "为爱牺牲太多，忘了留一部分给自己"],
+match: "free",
+matchNote: "自由独立型不会用甜言蜜语哄你，但 TA 的爱真实、不掺水。和 TA 在一起，你的浪漫不会被辜负——因为 TA 答应的每一件小事，都会真的发生。",
+advice: "童话的结尾是「从此幸福地生活」，但中间的柴米油盐才是正文。降低一点对桥段的期待，你会发现平凡日常里藏着的糖，一点也不少。"
+},
+sensitive: {
+name: "细腻敏感型",
+short: "心思细腻，需要被坚定选择",
+color: "#4a7d8c",
+color2: "#6fa8b5",
+icon: "waves",
+tagline: "能读懂所有人的情绪，只想被一个人读懂",
+desc: "你的感受力比常人敏锐得多：对方语气里一丝不对劲，你立刻就能察觉。你在感情里要的不多——不是礼物和惊喜，而是「被坚定地选择」的安全感。你的爱温柔又专注，一旦信任一个人，就会交出最柔软的部分。",
+tags: ["感受力强", "重安全感", "温柔专注", "慢热深情"],
+dims: { "表达欲": 48, "亲密需求": 80, "安全感需求": 95, "独立性": 50, "理想主义": 62},
+strengths: ["体贴入微，总能察觉对方没说出口的需要", "感情专一，不玩暧昧不养备胎", "愿意沟通感受，不让误会过夜"],
+pitfalls: ["对方一句话能想一整晚，内耗严重", "太在意回应速度，秒回与否成了晴雨表", "怕被抛弃，先一步试探和推开对方"],
+match: "rational",
+matchNote: "理性克制型的爱不热闹，但极其稳定——说出口的话从不落空，情绪从不忽冷忽热。对你来说，这种「可预测的爱」，正是治愈不安的良药。",
+advice: "你的敏感不是缺点，是天赋，只是别总用它来侦查「对方是不是不爱我了」。把感受直接说出来，比一个人猜一百遍更有效。"
+}
+};
+
+var QUESTIONS = [
+{ tag: "初次心动", text: "朋友聚会上，有个让你心动的人出现了，你会？",
+options: [
+{ t: "主动找话题，先加上联系方式再说", s: { passion: 3, romantic: 1}},
+{ t: "默默观察 TA 和谁聊得来，找自然的机会搭话", s: { sensitive: 2, rational: 1}},
+{ t: "先看看眼缘和感觉，不急，缘分到了自然会再见", s: { free: 2, romantic: 1}},
+{ t: "帮大家倒水张罗，在照顾人时自然地认识 TA", s: { guardian: 3}}
+]},
+{ tag: "心动信号", text: "喜欢上一个人后，你通常会怎么释放信号？",
+options: [
+{ t: "找各种理由约 TA 出去，喜欢就大大方方", s: { passion: 3}},
+{ t: "记住 TA 提过的小事，不经意地给到惊喜", s: { guardian: 2, romantic: 2}},
+{ t: "先当朋友慢慢了解，确认靠谱再往前走", s: { rational: 3}},
+{ t: "其实不太敢表现，怕被看出来又怕 TA 不知道", s: { sensitive: 3}}
+]},
+{ tag: "联系方式", text: "刚加上喜欢的人的微信，第一晚你会？",
+options: [
+{ t: "当晚就聊起来，聊到困了才睡", s: { passion: 3}},
+{ t: "翻完 TA 的朋友圈，先了解一下这个人", s: { rational: 2, sensitive: 1}},
+{ t: "等 TA 先发消息，主动太多怕掉价", s: { sensitive: 2, free: 1}},
+{ t: "正常打招呼，然后该干嘛干嘛，不刻意", s: { free: 3}}
+]},
+{ tag: "理想约会", text: "你心里最理想的一次约会是？",
+options: [
+{ t: "说走就走的短途旅行，一路都是新鲜体验", s: { passion: 2, free: 2}},
+{ t: "精心准备的晚餐加一份藏了很久的礼物", s: { romantic: 3, guardian: 1}},
+{ t: "在家一起做饭看电影，平平淡淡最舒服", s: { guardian: 2, rational: 1}},
+{ t: "去看一场展或演出，然后慢慢聊到深夜", s: { sensitive: 2, romantic: 1}}
+]},
+{ tag: "消息焦虑", text: "给 TA 发了消息，两小时没回，你会？",
+options: [
+{ t: "忍不住又发一条，或者直接打个电话过去", s: { passion: 2, sensitive: 1}},
+{ t: "反复点开对话框，猜 TA 是不是在忙别的", s: { sensitive: 3}},
+{ t: "忙自己的事，TA 看到了自然会回", s: { free: 2, rational: 2}},
+{ t: "有点担心 TA 是不是出了什么事", s: { guardian: 3}}
+]},
+{ tag: "纪念日", text: "在一起一百天，你希望怎么过？",
+options: [
+{ t: "要有仪式感！鲜花、礼物、合照一个都不能少", s: { romantic: 3}},
+{ t: "亲手做点什么送给 TA，心意比价格重要", s: { guardian: 2, romantic: 1}},
+{ t: "其实不太记得这种日子，感情好天天都是纪念日", s: { free: 3}},
+{ t: "简单吃顿好的就行，不用搞得太隆重", s: { rational: 3}}
+]},
+{ tag: "吵架之后", text: "和 TA 大吵了一架，你的第一反应是？",
+options: [
+{ t: "先冷静一下，把问题想清楚再谈", s: { rational: 3}},
+{ t: "受不了冷战，主动去找 TA 把话说开", s: { passion: 2, sensitive: 1}},
+{ t: "先低头哄 TA，道理对错之后再说", s: { guardian: 3}},
+{ t: "需要一个人待会儿，谁都别来烦我", s: { free: 3}}
+]},
+{ tag: "安全感", text: "哪一刻最让你觉得「TA 是真的爱我」？",
+options: [
+{ t: "在所有人面前毫不犹豫地选择我、维护我", s: { sensitive: 2, romantic: 2}},
+{ t: "生病难受的时候，TA 二话不说出现在我身边", s: { guardian: 3}},
+{ t: "TA 说过的话全都兑现了，从没让我落空过", s: { rational: 3}},
+{ t: "TA 尊重我的决定，从不试图改变和束缚我", s: { free: 3}}
+]},
+{ tag: "相处模式", text: "恋爱中最舒服的相处状态是？",
+options: [
+{ t: "天天黏在一起，做什么都想带着 TA", s: { passion: 2, romantic: 2}},
+{ t: "各忙各的，但心里知道对方一直在", s: { free: 2, rational: 2}},
+{ t: "像家人一样默契，不用说话就懂对方", s: { guardian: 3}},
+{ t: "彼此坦诚，什么心事都可以说", s: { sensitive: 3}}
+]},
+{ tag: "异地考验", text: "如果要异地恋一年，你的态度是？",
+options: [
+{ t: "不行，感情经不起距离，我会想办法结束异地", s: { passion: 2, sensitive: 2}},
+{ t: "可以，但要约好见面频率和联系的节奏", s: { rational: 3}},
+{ t: "正好各自成长，感情好距离不是问题", s: { free: 3}},
+{ t: "会努力维系，攒钱买机票，惊喜空降 TA 的城市", s: { romantic: 3}}
+]},
+{ tag: "吃醋时刻", text: "看到 TA 和异性朋友聊得很开心，你会？",
+options: [
+{ t: "直接走过去加入聊天，顺便宣示一下主权", s: { passion: 3}},
+{ t: "表面没事，心里已经上演了一整部剧", s: { sensitive: 3}},
+{ t: "相信 TA 有分寸，正常社交没必要多想", s: { rational: 2, free: 2}},
+{ t: "回家后认真聊一次，把自己的感受说清楚", s: { guardian: 2, sensitive: 1}}
+]},
+{ tag: "爱的定义", text: "你最认同哪一句对「爱」的描述？",
+options: [
+{ t: "爱是心跳加速，是忍不住想靠近", s: { passion: 3}},
+{ t: "爱是细水长流，是日子久了的离不开", s: { guardian: 3}},
+{ t: "爱是势均力敌，是两个人一起变得更好", s: { rational: 2, free: 2}},
+{ t: "爱是命中注定，是人群中一眼就认出 TA", s: { romantic: 3}}
+]}
+];
+
+var answers = new Array(QUESTIONS.length).fill(-1);
+var current = 0;
+var resultType = null;
+
+var $ = function (id) { return document.getElementById(id);};
+
+function showScreen(id) {
+var screens = document.querySelectorAll(".screen");
+for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+$(id).classList.add("active");
+window.scrollTo({ top: 0});
+}
+
+function toast(msg) {
+var t = $("toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(t._timer);
+t._timer = setTimeout(function () { t.classList.remove("show");}, 2200);
+}
+
+/* intro type grid */
+(function buildGrid() {
+var grid = $("typeGrid");
+var keys = Object.keys(TYPES);
+keys.forEach(function (k) {
+var ty = TYPES[k];
+var div = document.createElement("div");
+div.className = "type-item";
+div.innerHTML = '<span class="type-dot" style="background:' + ty.color + '">' + ICONS[ty.icon] + '</span>' +
+'<span><span class="t-name">' + ty.name + '</span><br /><span class="t-sub">' + ty.short + '</span></span>';
+grid.appendChild(div);
+});
+})();
+
+function renderQuestion() {
+var q = QUESTIONS[current];
+$("qNow").textContent = current + 1;
+$("qTag").textContent = "第 " + (current + 1) + " 题 · " + q.tag;
+$("qText").textContent = q.text;
+$("progressBar").style.width = ((current) / QUESTIONS.length * 100) + "%";
+$("btnPrev").disabled = current === 0;
+var box = $("qOptions");
+box.innerHTML = "";
+var letters = ["A", "B", "C", "D"];
+q.options.forEach(function (opt, idx) {
+var b = document.createElement("button");
+b.className = "opt" + (answers[current] === idx? " picked": "");
+b.innerHTML = '<span class="letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+b.addEventListener("click", function () { pick(idx);});
+box.appendChild(b);
+});
+}
+
+function pick(idx) {
+answers[current] = idx;
+var opts = document.querySelectorAll("#qOptions.opt");
+opts.forEach(function (o, i) { o.classList.toggle("picked", i === idx);});
+setTimeout(function () {
+if (current < QUESTIONS.length - 1) {
+current++;
+renderQuestion();
+} else {
+$("progressBar").style.width = "100%";
+showResult();
+}
+}, 260);
+}
+
+function computeResult() {
+var scores = {};
+Object.keys(TYPES).forEach(function (k) { scores[k] = 0;});
+answers.forEach(function (a, qi) {
+if (a < 0) return;
+var s = QUESTIONS[qi].options[a].s;
+Object.keys(s).forEach(function (k) { scores[k] += s[k];});
+});
+var best = null, bestScore = -1;
+Object.keys(scores).forEach(function (k) {
+if (scores[k] > bestScore) { bestScore = scores[k]; best = k;}
+});
+return best;
+}
+
+function showResult() {
+resultType = computeResult();
+var ty = TYPES[resultType];
+var hero = $("resultHero");
+hero.style.background = "linear-gradient(135deg, " + ty.color + ", " + ty.color2 + ")";
+$("rIcon").innerHTML = ICONS[ty.icon];
+$("rName").textContent = ty.name;
+$("rTagline").textContent = ty.tagline;
+$("rDesc").textContent = ty.desc;
+$("rAdvice").textContent = ty.advice;
+
+var tags = $("rTags");
+tags.innerHTML = "";
+ty.tags.forEach(function (tg) {
+var s = document.createElement("span");
+s.className = "tag";
+s.textContent = tg;
+tags.appendChild(s);
+});
+
+var dims = $("rDims");
+dims.innerHTML = "";
+Object.keys(ty.dims).forEach(function (d) {
+var row = document.createElement("div");
+row.className = "dim-row";
+row.innerHTML = '<span class="d-name">' + d + '</span><span class="dim-track"><span class="dim-fill" data-w="' + ty.dims[d] + '"></span></span><span class="d-val">' + ty.dims[d] + '</span>';
+dims.appendChild(row);
+});
+
+function fillList(id, items, icon) {
+var ul = $(id);
+ul.innerHTML = "";
+items.forEach(function (it) {
+var li = document.createElement("li");
+li.innerHTML = icon + "<span>" + it + "</span>";
+ul.appendChild(li);
+});
+}
+fillList("rStrengths", ty.strengths, ICONS.check);
+fillList("rPitfalls", ty.pitfalls, ICONS.warn);
+
+var m = TYPES[ty.match];
+$("mDot").style.background = m.color;
+$("mDot").innerHTML = ICONS[m.icon];
+$("mName").textContent = m.name;
+$("mDesc").textContent = ty.matchNote;
+
+showScreen("screen-result");
+setTimeout(function () {
+var fills = document.querySelectorAll(".dim-fill");
+fills.forEach(function (f) { f.style.width = f.getAttribute("data-w") + "%";});
+}, 120);
+}
+
+$("btnStart").addEventListener("click", function () {
+current = 0;
+showScreen("screen-quiz");
+renderQuestion();
+});
+
+$("btnPrev").addEventListener("click", function () {
+if (current > 0) { current--; renderQuestion();}
+});
+
+$("btnRestart").addEventListener("click", function () {
+answers = new Array(QUESTIONS.length).fill(-1);
+current = 0;
+resultType = null;
+showScreen("screen-intro");
+});
+
+$("btnCopy").addEventListener("click", function () {
+if (!resultType) return;
+var ty = TYPES[resultType];
+var text = "我的恋爱人格是——" + ty.tagline + "。标签：" + ty.tags.join("、") + "。最适合我的另一半是。你也来测测你的恋爱人格是哪一种？";
+function done() { toast("结果文案已复制，快发给 TA 一起测");}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done();});
+} else { fallbackCopy(text); done();}
+});
+
+function fallbackCopy(text) {
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.style.position = "fixed";
+ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy");} catch (e) {}
+document.body.removeChild(ta);
+}
+
+$("btnCard").addEventListener("click", function () {
+if (!resultType) return;
+var ty = TYPES[resultType];
+var cv = $("cardCanvas");
+var ctx = cv.getContext("2d");
+var W = 750, H = 1050;
+
+var grad = ctx.createLinearGradient(0, 0, W, H);
+grad.addColorStop(0, ty.color);
+grad.addColorStop(1, ty.color2);
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, W, H);
+
+ctx.fillStyle = "rgba(255,255,255,0.12)";
+ctx.beginPath(); ctx.arc(W - 60, 60, 190, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(40, H - 40, 150, 0, Math.PI * 2); ctx.fill();
+
+ctx.fillStyle = "#ffffff";
+ctx.textAlign = "center";
+ctx.font = "600 30px 'Noto Sans SC', sans-serif";
+ctx.globalAlpha = 0.85;
+ctx.fillText("恋 爱 人 格 测 试", W / 2, 120);
+ctx.globalAlpha = 1;
+ctx.font = "28px 'Noto Sans SC', sans-serif";
+ctx.fillText("我的恋爱人格是", W / 2, 240);
+
+ctx.font = "900 84px 'Noto Serif SC', serif";
+wrapText(ctx, ty.name, W / 2, 350, W - 120, 100);
+
+ctx.font = "30px 'Noto Sans SC', sans-serif";
+ctx.globalAlpha = 0.95;
+wrapText(ctx, ty.tagline, W / 2, 480, W - 140, 46);
+ctx.globalAlpha = 1;
+
+/* tags pill row */
+ctx.font = "600 26px 'Noto Sans SC', sans-serif";
+var tagsText = ty.tags.join(" · ");
+var tw = ctx.measureText(tagsText).width;
+var pillW = tw + 56, pillX = (W - pillW) / 2;
+ctx.fillStyle = "rgba(255,255,255,0.22)";
+roundRect(ctx, pillX, 560, pillW, 58, 29);
+ctx.fill();
+ctx.fillStyle = "#ffffff";
+ctx.fillText(tagsText, W / 2, 599);
+
+/* white panel: dims */
+ctx.fillStyle = "rgba(255,255,255,0.96)";
+roundRect(ctx, 60, 664, W - 120, 216, 22);
+ctx.fill();
+ctx.fillStyle = "#5a3a41";
+ctx.textAlign = "left";
+ctx.font = "700 25px 'Noto Sans SC', sans-serif";
+var dimKeys = Object.keys(ty.dims);
+var y = 712;
+dimKeys.forEach(function (d) {
+var v = ty.dims[d];
+ctx.fillStyle = "#6f4a52";
+ctx.fillText(d, 92, y + 6);
+ctx.fillStyle = "#eee0dc";
+roundRect(ctx, 240, y - 12, 330, 16, 8);
+ctx.fill();
+ctx.fillStyle = ty.color;
+roundRect(ctx, 240, y - 12, 330 * v / 100, 16, 8);
+ctx.fill();
+ctx.fillStyle = "#33191f";
+ctx.font = "700 24px 'Noto Sans SC', sans-serif";
+ctx.fillText(String(v), 592, y + 6);
+ctx.font = "700 25px 'Noto Sans SC', sans-serif";
+y += 42;
+});
+
+ctx.fillStyle = "#ffffff";
+ctx.textAlign = "center";
+ctx.font = "28px 'Noto Sans SC', sans-serif";
+ctx.fillText("最适合我的另一半：" + TYPES[ty.match].name, W / 2, 950);
+ctx.globalAlpha = 0.8;
+ctx.font = "22px 'Noto Sans SC', sans-serif";
+ctx.fillText("娱乐向趣味测评 · 凭第一直觉答题最准", W / 2, 1000);
+ctx.globalAlpha = 1;
+
+var a = document.createElement("a");
+a.download = "恋爱人格-" + ty.name + ".png";
+a.href = cv.toDataURL("image/png");
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+toast("结果卡片已生成，正在下载");
+});
+
+function roundRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+
+function wrapText(ctx, text, cx, y, maxW, lh) {
+if (ctx.measureText(text).width <= maxW) { ctx.fillText(text, cx, y); return y;}
+var line = "", yy = y;
+for (var i = 0; i < text.length; i++) {
+var test = line + text[i];
+if (ctx.measureText(test).width > maxW && line) {
+ctx.fillText(line, cx, yy);
+line = text[i];
+yy += lh;
+} else { line = test;}
+}
+if (line) ctx.fillText(line, cx, yy);
+return yy;
+}
+</script>
+</body>
+</html>
