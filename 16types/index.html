@@ -87,11 +87,37 @@ canvas#cardCanvas{width:100%;height:auto;border-radius:16px;border:1px solid var
 .how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px}
 .how b{display:block;font-size:20px}
 .how span{font-size:12px;color:var(--muted)}
+.gate{text-align:center;padding-top:36px}
+.gate-icon{font-size:52px;line-height:1}
+.gate h1{font-size:32px;line-height:1.2;margin:14px 0 8px;letter-spacing:-.02em}
+.gate h1 span{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate p{color:var(--muted);font-size:15px;margin:0 auto;max-width:420px}
+.pin-input{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:22px;font-weight:700;letter-spacing:.35em;text-align:center;padding:0 12px 0 calc(12px + .35em);outline:none;-webkit-appearance:none;appearance:none}
+.pin-input:focus{border-color:var(--brand)}
+.pin-input::placeholder{letter-spacing:.1em;font-size:16px;font-weight:500;color:var(--muted)}
+.gate-err{display:none;color:#d93a52;font-size:14px;font-weight:600;margin:12px 0 0}
+.gate-err.show{display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="hero">
+<!-- GATE -->
+<section id="view-gate" class="hidden">
+<div class="gate">
+<div class="gate-icon">🔑</div>
+<h1>16 型人格测试</h1>
+<p>本测试为付费内容，请输入购买后收到的口令即可开始。</p>
+</div>
+<div class="card">
+<label for="pinInput" style="display:block;font-size:14px;font-weight:700;margin-bottom:10px">输入口令</label>
+<input class="pin-input" id="pinInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12" placeholder="请输入口令">
+<p class="gate-err" id="gateErr">口令不对，请核对购买后收到的口令</p>
+<button class="btn btn-primary" id="gateBtn" style="margin-top:16px">进入测试 →</button>
+<p style="text-align:center;font-size:12px;color:var(--muted);margin:12px 0 0">口令在购买后的自动发货消息里，输对一次后本设备免输</p>
+</div>
+</section>
+
+<header class="hero" id="heroHeader">
 <div class="badge">✦ 16 道生活情境题 · 约 3 分钟</div>
 <h1>你是哪一种<br><span>16 型人格？</span></h1>
 <p>没有对错，只有偏好。凭第一直觉选最像你的那一项，看看你的人格画像、闪光点和最佳拍档。</p>
@@ -225,6 +251,35 @@ ESFP:{name:"舞台发光体",emoji:"✨",color:"#ffbe0b",tags:["天生开心果"
 
 let idx=0, answers=[];
 const $=id=>document.getElementById(id);
+// ---- 口令验证 ----
+const GATE_KEY='renge16_unlocked';
+let unlocked=false;
+try{unlocked=localStorage.getItem(GATE_KEY)==='1'}catch(e){}
+function enterApp(){
+$('view-gate').classList.add('hidden');
+$('heroHeader').classList.remove('hidden');
+show('view-start');
+}
+function checkPin(){
+const v=$('pinInput').value.trim();
+if(v==='7415'){
+try{localStorage.setItem(GATE_KEY,'1')}catch(e){}
+$('gateErr').classList.remove('show');
+enterApp();
+}else{
+$('gateErr').classList.add('show');
+$('pinInput').select();
+}
+}
+$('gateBtn').onclick=checkPin;
+$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkPin()});
+$('pinInput').addEventListener('input',()=>$('gateErr').classList.remove('show'));
+if(!unlocked){
+$('heroHeader').classList.add('hidden');
+['view-start','view-quiz','view-result'].forEach(v=>$(v).classList.add('hidden'));
+$('view-gate').classList.remove('hidden');
+setTimeout(()=>$('pinInput').focus(),100);
+}
 const allTypesEl=$('allTypes');
 Object.entries(TYPES).forEach(([code,t])=>{
 const d=document.createElement('div');d.className='mini';d.innerHTML=`<div style="font-size:22px">${t.emoji}</div><div class="code" style="color:${t.color}">${code}</div><div class="name">${t.name}</div>`;allTypesEl.appendChild(d);

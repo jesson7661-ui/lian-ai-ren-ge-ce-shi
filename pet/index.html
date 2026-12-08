@@ -61,6 +61,22 @@
         * { transition: none !important; }
       }
 
+      /* ---------- 口令页 ---------- */
+      .gate { text-align: center; padding: 26px 4px 4px; }
+      .gate h1 { font-size: 30px; }
+      .gate p.lead { color: var(--ink-soft); font-size: 15px; margin: 0 auto 4px; max-width: 21em; }
+      .gate-form { margin-top: 26px; display: grid; gap: 12px; }
+      .gate-input {
+        width: 100%; font: inherit; font-size: 20px; font-weight: 700; text-align: center;
+        letter-spacing: .35em; color: var(--ink); background: var(--card);
+        border: 2px solid var(--line); border-radius: 16px; padding: 15px 12px; min-height: 58px;
+      }
+      .gate-input:focus { outline: none; border-color: var(--accent); }
+      .gate-input::placeholder { letter-spacing: normal; font-weight: 500; font-size: 15.5px; color: var(--ink-soft); }
+      .gate-err { display: none; color: #d93b2b; font-size: 14px; font-weight: 600; margin: 2px 0 0; }
+      .gate-err.show { display: block; }
+      @media (prefers-color-scheme: dark) { .gate-err { color: #ff8a75; } }
+
       /* ---------- 首页 ---------- */
       .hero { text-align: center; padding: 14px 4px 4px; }
       .hero-pets { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
@@ -176,8 +192,22 @@
   <body>
     <div class="wrap">
 
+      <!-- 口令验证 -->
+      <section class="screen" id="screen-gate">
+        <div class="gate">
+          <h1>宠物<span class="hl">性格测试</span></h1>
+          <p class="lead">请输入购买后收到的口令，验证通过即可开始测试。</p>
+          <form class="gate-form" id="gate-form" novalidate>
+            <input class="gate-input" id="gate-input" type="text" inputmode="numeric" autocomplete="off"
+              placeholder="请输入口令" aria-label="口令" />
+            <p class="gate-err" id="gate-err">口令不对，请核对购买后收到的口令</p>
+            <button class="btn btn-main" type="submit">进入测试</button>
+          </form>
+        </div>
+      </section>
+
       <!-- 首页 -->
-      <section class="screen active" id="screen-home">
+      <section class="screen" id="screen-home">
         <div class="hero">
           <div class="hero-pets" id="hero-pets"></div>
           <h1>你家宝贝是<br />哪种<span class="hl">性格</span>？</h1>
@@ -710,6 +740,31 @@ toast('结果文案已复制，去分享给朋友吧');
 } else fallback();
 }
 
+/* ============ 口令验证 ============ */
+var GATE_KEY = 'pet-test-unlocked';
+var GATE_CODE = '2684';
+function gatePassed() {
+try { return localStorage.getItem(GATE_KEY) === '1'; } catch (e) { return false; }
+}
+function unlockGate() {
+try { localStorage.setItem(GATE_KEY, '1'); } catch (e) {}
+showScreen('screen-home');
+}
+$('gate-form').addEventListener('submit', function (e) {
+e.preventDefault();
+var val = $('gate-input').value.replace(/\s+/g, '');
+if (val === GATE_CODE) {
+$('gate-err').classList.remove('show');
+unlockGate();
+} else {
+$('gate-err').classList.add('show');
+$('gate-input').select();
+}
+});
+$('gate-input').addEventListener('input', function () {
+$('gate-err').classList.remove('show');
+});
+
 /* ============ 初始化 ============ */
 (function init() {
 var hero = $('hero-pets');
@@ -744,6 +799,7 @@ $('btn-restart').addEventListener('click', function () {
 current = 0; answers = []; resultKey = null; resultScores = null;
 showScreen('screen-home');
 });
+showScreen(gatePassed()? 'screen-home': 'screen-gate');
 })();
 </script>
 </body>

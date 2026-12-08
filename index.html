@@ -44,7 +44,7 @@
 html { -webkit-text-size-adjust: 100%;}
 body {
 margin: 0;
-font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
 background:
 radial-gradient(560px 380px at 88% -60px, var(--bg-soft), transparent 70%),
 radial-gradient(480px 340px at -120px 55%, var(--bg-soft), transparent 70%),
@@ -65,6 +65,39 @@ button { font-family: inherit; cursor: pointer; min-height: 44px;}
 * { transition: none!important;}
 }
 
+/* ---------- gate ---------- */
+.gate-wrap { padding-top: 8vh; }
+.gate-card {
+background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+padding: 32px 22px 26px; box-shadow: var(--shadow); text-align: center;
+}
+.gate-icon {
+width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%;
+background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+}
+.gate-icon svg { width: 26px; height: 26px; }
+.gate-title {
+font-family: "Songti SC", "STSong", "SimSun", serif; font-weight: 900;
+font-size: clamp(30px, 8vw, 40px); line-height: 1.2; margin: 0 0 10px; letter-spacing: 0.02em;
+}
+.gate-title .hl { color: var(--accent); }
+.gate-desc { color: var(--ink-2); font-size: 15px; margin: 0 0 22px; }
+.gate-input {
+display: block; width: 100%; border: 1.5px solid var(--line); background: var(--surface);
+border-radius: 13px; padding: 15px 16px; font-size: 20px; font-family: inherit;
+color: var(--ink); text-align: center; letter-spacing: 0.35em; outline: none;
+-webkit-appearance: none; appearance: none;
+}
+.gate-input::placeholder { letter-spacing: 0.08em; font-size: 16px; color: var(--ink-3); }
+.gate-input:focus { border-color: var(--accent); }
+.gate-error {
+display: none; color: var(--accent); background: var(--accent-soft);
+border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 14px 0 0; line-height: 1.5;
+}
+.gate-error.show { display: block; }
+.gate-card .btn-primary { margin-top: 16px; }
+.gate-note { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 16px; }
+
 /* ---------- intro ---------- */
 .badge-row { display: flex; justify-content: center; margin-bottom: 18px;}
 .badge {
@@ -75,7 +108,7 @@ padding: 6px 14px; border-radius: 999px;
 }
 .badge svg { width: 15px; height: 15px;}
 h1.title {
-font-family: "Noto Serif SC", serif; font-weight: 900;
+font-family: "Songti SC", "STSong", "SimSun", serif; font-weight: 900;
 font-size: clamp(38px, 9vw, 54px); line-height: 1.18;
 text-align: center; margin: 0 0 14px; letter-spacing: 0.02em;
 }
@@ -126,7 +159,7 @@ display: inline-flex; align-items: center; gap: 5px;
 .progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.35s ease; width: 0%;}
 .q-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 22px;}
 .q-tag { font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 10px;}
-.q-text { font-family: "Noto Serif SC", serif; font-size: clamp(20px, 5.4vw, 24px); font-weight: 700; line-height: 1.5; margin: 0 0 22px;}
+.q-text { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: clamp(20px, 5.4vw, 24px); font-weight: 700; line-height: 1.5; margin: 0 0 22px;}
 .options { display: grid; gap: 11px;}
 .opt {
 text-align: left; width: 100%; border: 1.5px solid var(--line); background: var(--surface);
@@ -160,7 +193,7 @@ content: ""; position: absolute; left: -30px; bottom: -56px; width: 130px; heigh
 border-radius: 50%; background: rgba(255,255,255,0.1);
 }
 .r-eyebrow { font-size: 13px; letter-spacing: 0.22em; opacity: 0.85; margin-bottom: 8px; position: relative; z-index: 1;}
-.r-name { font-family: "Noto Serif SC", serif; font-size: clamp(32px, 8.4vw, 44px); font-weight: 900; margin: 0 0 8px; position: relative; z-index: 1;}
+.r-name { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: clamp(32px, 8.4vw, 44px); font-weight: 900; margin: 0 0 8px; position: relative; z-index: 1;}
 .r-tagline { font-size: 15.5px; opacity: 0.94; margin: 0; position: relative; z-index: 1;}
 .r-icon {
 width: 62px; height: 62px; margin: 0 auto 14px; border-radius: 50%;
@@ -214,8 +247,27 @@ footer { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top:
 <body>
 <div class="wrap">
 
+<!-- ======== GATE ======== -->
+<section class="screen active" id="screen-gate">
+<div class="gate-wrap">
+<div class="gate-card">
+<div class="gate-icon">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+</div>
+<h1 class="gate-title">恋爱人格<span class="hl">测试</span></h1>
+<p class="gate-desc">请输入购买后收到的口令</p>
+<form id="gateForm" autocomplete="off">
+<input class="gate-input" id="gateInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="请输入口令" aria-label="请输入口令" />
+<p class="gate-error" id="gateError" role="alert">口令不对，请核对购买后收到的口令</p>
+<button class="btn-primary" id="btnGate" type="submit">进入测试</button>
+</form>
+</div>
+<p class="gate-note">口令在购买后的自动发货消息里</p>
+</div>
+</section>
+
 <!-- ======== INTRO ======== -->
-<section class="screen active" id="screen-intro">
+<section class="screen" id="screen-intro">
 <div class="badge-row">
 <span class="badge">
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" opacity="0"/><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>
@@ -561,6 +613,37 @@ $(id).classList.add("active");
 window.scrollTo({ top: 0});
 }
 
+/* ---------- gate ---------- */
+var GATE_KEY = "love-test-unlocked";
+var GATE_CODE = "5827";
+function isUnlocked() {
+try { return localStorage.getItem(GATE_KEY) === "1"; } catch (e) { return false; }
+}
+function checkGate() {
+var val = $("gateInput").value.trim();
+if (val === GATE_CODE) {
+try { localStorage.setItem(GATE_KEY, "1"); } catch (e) {}
+$("gateError").classList.remove("show");
+showScreen("screen-intro");
+} else {
+$("gateError").classList.add("show");
+$("gateInput").focus();
+$("gateInput").select();
+}
+}
+$("gateForm").addEventListener("submit", function (e) {
+e.preventDefault();
+checkGate();
+});
+$("gateInput").addEventListener("input", function () {
+$("gateError").classList.remove("show");
+});
+if (isUnlocked()) {
+showScreen("screen-intro");
+} else {
+showScreen("screen-gate");
+}
+
 function toast(msg) {
 var t = $("toast");
 t.textContent = msg;
@@ -743,23 +826,23 @@ ctx.beginPath(); ctx.arc(40, H - 40, 150, 0, Math.PI * 2); ctx.fill();
 
 ctx.fillStyle = "#ffffff";
 ctx.textAlign = "center";
-ctx.font = "600 30px 'Noto Sans SC', sans-serif";
+ctx.font = "600 30px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 ctx.globalAlpha = 0.85;
 ctx.fillText("恋 爱 人 格 测 试", W / 2, 120);
 ctx.globalAlpha = 1;
-ctx.font = "28px 'Noto Sans SC', sans-serif";
+ctx.font = "28px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 ctx.fillText("我的恋爱人格是", W / 2, 240);
 
-ctx.font = "900 84px 'Noto Serif SC', serif";
+ctx.font = "900 84px 'Songti SC', 'STSong', serif";
 wrapText(ctx, ty.name, W / 2, 350, W - 120, 100);
 
-ctx.font = "30px 'Noto Sans SC', sans-serif";
+ctx.font = "30px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 ctx.globalAlpha = 0.95;
 wrapText(ctx, ty.tagline, W / 2, 480, W - 140, 46);
 ctx.globalAlpha = 1;
 
 /* tags pill row */
-ctx.font = "600 26px 'Noto Sans SC', sans-serif";
+ctx.font = "600 26px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 var tagsText = ty.tags.join(" · ");
 var tw = ctx.measureText(tagsText).width;
 var pillW = tw + 56, pillX = (W - pillW) / 2;
@@ -775,7 +858,7 @@ roundRect(ctx, 60, 664, W - 120, 216, 22);
 ctx.fill();
 ctx.fillStyle = "#5a3a41";
 ctx.textAlign = "left";
-ctx.font = "700 25px 'Noto Sans SC', sans-serif";
+ctx.font = "700 25px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 var dimKeys = Object.keys(ty.dims);
 var y = 712;
 dimKeys.forEach(function (d) {
@@ -789,18 +872,18 @@ ctx.fillStyle = ty.color;
 roundRect(ctx, 240, y - 12, 330 * v / 100, 16, 8);
 ctx.fill();
 ctx.fillStyle = "#33191f";
-ctx.font = "700 24px 'Noto Sans SC', sans-serif";
+ctx.font = "700 24px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 ctx.fillText(String(v), 592, y + 6);
-ctx.font = "700 25px 'Noto Sans SC', sans-serif";
+ctx.font = "700 25px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 y += 42;
 });
 
 ctx.fillStyle = "#ffffff";
 ctx.textAlign = "center";
-ctx.font = "28px 'Noto Sans SC', sans-serif";
+ctx.font = "28px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 ctx.fillText("最适合我的另一半：" + TYPES[ty.match].name, W / 2, 950);
 ctx.globalAlpha = 0.8;
-ctx.font = "22px 'Noto Sans SC', sans-serif";
+ctx.font = "22px 'PingFang SC', 'Microsoft YaHei', sans-serif";
 ctx.fillText("娱乐向趣味测评 · 凭第一直觉答题最准", W / 2, 1000);
 ctx.globalAlpha = 1;
 

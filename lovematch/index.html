@@ -135,6 +135,13 @@ padding:14px 14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;co
 .section p{margin:0}
 .section ul{margin:0;padding-left:18px}
 .section li{margin:4px 0}
+/* gate */
+.gate-input{
+width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card-soft);
+font-size:18px;color:var(--ink);outline:none;text-align:center;letter-spacing:.35em;
+}
+.gate-input:focus{border-color:var(--rose)}
+.gate-error{color:var(--rose-deep);font-size:13.5px;text-align:center;min-height:20px;line-height:1.6;margin:10px 0 0}
 .toast{
 position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
 transform:translateX(-50%) translateY(20px);background:#2e1a24;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;
@@ -149,8 +156,28 @@ canvas#cardCanvas{display:none}
 <body>
 <div class="wrap">
 
+<!-- GATE -->
+<section id="view-gate">
+<div class="hearts" aria-hidden="true">
+<svg class="float" width="22" height="20" viewBox="0 0 24 22"><path d="M12 21C6 16.5 1 12.6 1 7.9 1 4.4 3.6 2 6.7 2c2 0 3.9 1.1 5.3 3 1.4-1.9 3.3-3 5.3-3C20.4 2 23 4.4 23 7.9c0 4.7-5 8.6-11 13.1z" fill="#ffb59e"/></svg>
+<svg class="float d2" width="30" height="27" viewBox="0 0 24 22"><path d="M12 21C6 16.5 1 12.6 1 7.9 1 4.4 3.6 2 6.7 2c2 0 3.9 1.1 5.3 3 1.4-1.9 3.3-3 5.3-3C20.4 2 23 4.4 23 7.9c0 4.7-5 8.6-11 13.1z" fill="#e75480"/></svg>
+<svg class="float d3" width="22" height="20" viewBox="0 0 24 22"><path d="M12 21C6 16.5 1 12.6 1 7.9 1 4.4 3.6 2 6.7 2c2 0 3.9 1.1 5.3 3 1.4-1.9 3.3-3 5.3-3C20.4 2 23 4.4 23 7.9c0 4.7-5 8.6-11 13.1z" fill="#e9a44a"/></svg>
+</div>
+<div class="hero">
+<h1>恋爱<em>契合度</em>测试</h1>
+<p>输入购买后收到的口令，即可开始测试。</p>
+</div>
+<div class="card">
+<input id="gateInput" class="gate-input" type="password" inputmode="numeric" maxlength="12" placeholder="请输入口令" autocomplete="off" />
+<p class="gate-error" id="gateError" aria-live="polite"></p>
+<div style="height:10px"></div>
+<button class="btn btn-primary" id="btnGate">进入测试 →</button>
+<p class="hint">口令在购买后的自动发货消息里，请注意查收</p>
+</div>
+</section>
+
 <!-- START -->
-<section id="view-start">
+<section id="view-start" class="hidden">
 <div class="hearts" aria-hidden="true">
 <svg class="float" width="22" height="20" viewBox="0 0 24 22"><path d="M12 21C6 16.5 1 12.6 1 7.9 1 4.4 3.6 2 6.7 2c2 0 3.9 1.1 5.3 3 1.4-1.9 3.3-3 5.3-3C20.4 2 23 4.4 23 7.9c0 4.7-5 8.6-11 13.1z" fill="#ffb59e"/></svg>
 <svg class="float d2" width="30" height="27" viewBox="0 0 24 22"><path d="M12 21C6 16.5 1 12.6 1 7.9 1 4.4 3.6 2 6.7 2c2 0 3.9 1.1 5.3 3 1.4-1.9 3.3-3 5.3-3C20.4 2 23 4.4 23 7.9c0 4.7-5 8.6-11 13.1z" fill="#e75480"/></svg>
@@ -418,6 +445,31 @@ window.scrollTo({top:0, behavior:"smooth"});
 function toast(msg){
 var t=$("toast"); t.textContent=msg; t.classList.add("show");
 setTimeout(function(){ t.classList.remove("show");}, 1800);
+}
+
+/* ---- 口令验证 ---- */
+var GATE_KEY="lovematch_gate_ok";
+function gateUnlocked(){
+try{ return localStorage.getItem(GATE_KEY)==="1"; }catch(e){ return false; }
+}
+function enterGate(){
+if($("gateInput").value.trim()==="3096"){
+try{ localStorage.setItem(GATE_KEY,"1"); }catch(e){}
+$("gateError").textContent="";
+$("view-gate").classList.add("hidden");
+show("view-start");
+} else {
+$("gateError").textContent="口令不对，请核对购买后收到的口令";
+$("gateInput").select();
+}
+}
+$("btnGate").addEventListener("click", enterGate);
+$("gateInput").addEventListener("keydown", function(e){
+if(e.key==="Enter"){ enterGate(); }
+});
+if(gateUnlocked()){
+$("view-gate").classList.add("hidden");
+$("view-start").classList.remove("hidden");
 }
 
 function renderQuestion(){
