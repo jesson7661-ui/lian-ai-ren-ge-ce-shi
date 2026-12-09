@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>拖延症指数测试</title>
+<style>
+  :root{
+    --bg:#eef7f5;
+    --bg-grid:rgba(13,148,136,.07);
+    --card:#ffffff;
+    --ink:#12312e;
+    --ink-2:#4a6a66;
+    --ink-3:#7d9a95;
+    --teal:#0d9488;
+    --teal-dark:#0f766e;
+    --teal-soft:#ccfbf1;
+    --blue:#0284c7;
+    --line:#d7ebe7;
+    --danger:#dc2626;
+    --danger-bg:#fef2f2;
+    --shadow:0 10px 30px rgba(13,84,74,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1f1d;
+      --bg-grid:rgba(45,212,191,.06);
+      --card:#122b28;
+      --ink:#e6f4f1;
+      --ink-2:#a7c8c2;
+      --ink-3:#6f948e;
+      --teal:#2dd4bf;
+      --teal-dark:#5eead4;
+      --teal-soft:#134e4a;
+      --blue:#38bdf8;
+      --line:#1f423d;
+      --danger:#f87171;
+      --danger-bg:#3b1512;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:
+      linear-gradient(var(--bg-grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px),
+      var(--bg);
+    background-size:26px 26px,26px 26px,auto;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,[role="button"],input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  .wrap{max-width:480px;margin:0 auto;padding:28px 18px 40px}
+  .hidden{display:none!important}
+
+  /* ---------- 通用 ---------- */
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--teal-soft);color:var(--teal-dark);
+    font-size:12px;font-weight:700;letter-spacing:.06em;
+    padding:6px 12px;border-radius:999px;
+  }
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  h1{font-size:30px;line-height:1.25;margin:14px 0 8px;font-weight:800;letter-spacing:-.01em}
+  .sub{color:var(--ink-2);font-size:15px;line-height:1.7;margin:0}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px 20px;margin-top:20px;
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    border:none;cursor:pointer;border-radius:14px;
+    font-size:16px;font-weight:700;font-family:inherit;
+    padding:14px 18px;min-height:52px;
+    transition:transform .12s ease,opacity .12s ease,background .12s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--teal);color:#fff}
+  .btn-primary:hover{background:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#06231f}}
+  .btn-ghost{background:transparent;color:var(--teal-dark);border:1.5px solid var(--line)}
+  .btn-blue{background:var(--blue);color:#fff}
+  .foot{
+    text-align:center;color:var(--ink-3);font-size:12px;line-height:1.7;
+    margin-top:28px;padding:0 8px;
+  }
+
+  /* ---------- 口令页 ---------- */
+  .hero-mark{
+    width:64px;height:64px;border-radius:18px;margin-top:6px;
+    background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:30px;font-weight:800;box-shadow:var(--shadow);
+  }
+  .hero-mark svg{width:34px;height:34px}
+  .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .meta-chip{
+    font-size:12.5px;color:var(--ink-2);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:600;
+  }
+  .code-input{
+    width:100%;font-size:22px;font-weight:700;letter-spacing:.35em;text-align:center;
+    padding:14px 12px;border-radius:14px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);font-family:inherit;outline:none;
+  }
+  .code-input:focus{border-color:var(--teal)}
+  .code-input::placeholder{letter-spacing:.1em;font-size:15px;font-weight:500;color:var(--ink-3)}
+  .hint{font-size:13px;color:var(--ink-3);text-align:center;margin:12px 0 0;line-height:1.6}
+  .error{
+    display:none;margin-top:12px;background:var(--danger-bg);color:var(--danger);
+    font-size:14px;font-weight:600;text-align:center;
+    padding:11px 14px;border-radius:12px;line-height:1.5;
+  }
+  .error.show{display:block}
+  .gate-card .btn{margin-top:14px}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @media (prefers-reduced-motion: reduce){.shake{animation:none}.btn{transition:none}}
+
+  /* ---------- 答题页 ---------- */
+  .progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+  .progress-top .qcount{font-size:14px;font-weight:700;color:var(--teal-dark)}
+  .progress-top .qtag{font-size:12.5px;color:var(--ink-3);font-weight:600}
+  .bar{height:8px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .3s ease;width:0%}
+  @media (prefers-reduced-motion: reduce){.bar-fill{transition:none}}
+  .q-title{font-size:20px;font-weight:800;line-height:1.5;margin:22px 0 6px}
+  .q-scene{font-size:13px;color:var(--teal-dark);font-weight:700;letter-spacing:.04em}
+  .options{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .opt{
+    text-align:left;background:var(--card);border:1.5px solid var(--line);
+    border-radius:14px;padding:15px 16px;font-size:15.5px;line-height:1.55;
+    color:var(--ink);cursor:pointer;font-family:inherit;font-weight:500;
+    display:flex;gap:12px;align-items:flex-start;min-height:52px;width:100%;
+    transition:border-color .12s ease,background .12s ease;
+  }
+  .opt .letter{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;
+    background:var(--teal-soft);color:var(--teal-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;margin-top:1px;
+  }
+  .opt:hover{border-color:var(--teal)}
+  .opt.picked{border-color:var(--teal);background:var(--teal-soft)}
+  .back-link{
+    background:none;border:none;color:var(--ink-3);font-size:14px;font-weight:600;
+    cursor:pointer;font-family:inherit;padding:10px 4px;min-height:44px;margin-top:8px;
+  }
+  .back-link:disabled{opacity:.35;cursor:default}
+
+  /* ---------- 结果页 ---------- */
+  .score-wrap{text-align:center;padding-top:6px}
+  .score-num{font-size:76px;font-weight:800;line-height:1;color:var(--teal-dark);letter-spacing:-.02em}
+  .score-unit{font-size:17px;font-weight:700;color:var(--ink-2);margin-top:6px}
+  .level-name{font-size:25px;font-weight:800;margin:14px 0 0;line-height:1.35}
+  .level-tagline{color:var(--ink-2);font-size:14.5px;margin:6px 0 0;line-height:1.6}
+  .meter{height:10px;border-radius:99px;margin:20px auto 4px;max-width:320px;
+    background:linear-gradient(90deg,#2dd4bf 0%,#38bdf8 38%,#fbbf24 68%,#f87171 100%);position:relative}
+  .meter-dot{
+    position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:3px solid var(--ink);transform:translate(-50%,-50%);
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+  .meter-labels{display:flex;justify-content:space-between;max-width:320px;margin:6px auto 0;font-size:11px;color:var(--ink-3);font-weight:600}
+  .result-block{margin-top:18px}
+  .result-block h3{
+    font-size:13px;letter-spacing:.08em;color:var(--teal-dark);margin:0 0 8px;font-weight:800;
+    display:flex;align-items:center;gap:8px;
+  }
+  .result-block h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .result-block p{margin:0;font-size:15px;line-height:1.8;color:var(--ink)}
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .bundle-note{
+    margin-top:20px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7;
+    background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;
+    padding:12px 20px;border-radius:999px;transition:opacity .2s ease,transform .2s ease;z-index:50;
+    max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 口令页 ===== -->
+  <section id="screen-gate">
+    <div class="hero-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+    </div>
+    <span class="badge" style="margin-top:16px">1 分钟迷你测试</span>
+    <h1>拖延症指数测试</h1>
+    <p class="sub">6 道生活情境题，测测你的拖延指数有多高：是说干就干的行动派，还是「明天一定」的本能选手？</p>
+    <div class="meta-row">
+      <span class="meta-chip">共 6 题</span>
+      <span class="meta-chip">约 1 分钟</span>
+      <span class="meta-chip">0–100 分</span>
+      <span class="meta-chip">4 个等级</span>
+    </div>
+    <div class="card gate-card" id="gate-card">
+      <input class="code-input" id="code-input" type="text" inputmode="numeric" autocomplete="off"
+             placeholder="输入 4 位口令" maxlength="12" aria-label="输入口令" />
+      <p class="error" id="gate-error" role="alert">口令不对，请核对购买后收到的口令</p>
+      <button class="btn btn-primary" id="gate-btn" type="button">进入测试</button>
+      <p class="hint">口令在购买后的自动发货里，输对就能测啦</p>
+    </div>
+    <p class="foot">仅供娱乐，非专业评估，结果不构成任何心理诊断建议。</p>
+  </section>
+
+  <!-- ===== 答题页 ===== -->
+  <section id="screen-quiz" class="hidden">
+    <div class="progress-top">
+      <span class="qcount" id="q-count">第 1 / 6 题</span>
+      <span class="qtag">凭第一反应选，别纠结</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+    <p class="q-scene" id="q-scene"></p>
+    <h2 class="q-title" id="q-title"></h2>
+    <div class="options" id="options"></div>
+    <button class="back-link" id="back-btn" type="button">← 上一题</button>
+    <p class="foot">仅供娱乐，非专业评估。</p>
+  </section>
+
+  <!-- ===== 结果页 ===== -->
+  <section id="screen-result" class="hidden">
+    <div class="card">
+      <div class="score-wrap">
+        <span class="badge">你的拖延指数</span>
+        <div class="score-num" id="r-score">0</div>
+        <div class="score-unit">分 / 满分 100</div>
+        <div class="level-name" id="r-level"></div>
+        <p class="level-tagline" id="r-tagline"></p>
+        <div class="meter"><div class="meter-dot" id="meter-dot" style="left:0%"></div></div>
+        <div class="meter-labels"><span>0 雷厉风行</span><span>100 拖到天荒地老</span></div>
+      </div>
+      <div class="result-block">
+        <h3>画像描述</h3>
+        <p id="r-desc"></p>
+      </div>
+      <div class="result-block">
+        <h3>你的闪光点</h3>
+        <p id="r-shine"></p>
+      </div>
+      <div class="result-block">
+        <h3>给你的提醒</h3>
+        <p id="r-tip"></p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="card-btn" type="button">生成结果卡片图</button>
+      <button class="btn btn-blue" id="copy-btn" type="button">复制分享文案</button>
+      <button class="btn btn-ghost" id="retest-btn" type="button">重新测试</button>
+    </div>
+
+    <p class="bundle-note">完整版还有恋爱人格、恋爱契合度、16型人格、宠物性格四个测试，打包更划算。</p>
+    <p class="foot">仅供娱乐，非专业评估，结果不构成任何心理诊断建议。</p>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var CODE = "3718";
+  var LS_KEY = "tuoyan_unlocked_v1";
+  var SHARE_URL = "https://lianairengeceshi-10p3948q.maozi.io/tuoyan/";
+
+  var QUESTIONS = [
+    {
+      scene: "学习场景",
+      title: "周一布置了周五要交的作业 / 报告，你通常什么时候动手？",
+      options: [
+        { t: "当天就列好提纲开工，提前完事提前安心", s: 0 },
+        { t: "先在脑子里盘两天，周三左右正式动手", s: 1 },
+        { t: "周四晚上才开始，靠一杯咖啡续命赶工", s: 2 },
+        { t: "周五交之前极限冲刺，边写边改边心跳加速", s: 3 }
+      ]
+    },
+    {
+      scene: "工作场景",
+      title: "收到一封需要认真回复的工作消息 / 邮件，你的常态是？",
+      options: [
+        { t: "看到就处理，收件箱基本保持清零", s: 0 },
+        { t: "先标记一下，忙完手头这阵再统一回", s: 1 },
+        { t: "在心里回了，实际打字是明天的事", s: 2 },
+        { t: "等对方发来第二遍，才想起这事还没办", s: 3 }
+      ]
+    },
+    {
+      scene: "日常场景",
+      title: "洗好的衣服堆在椅子上，你一般多久把它们收进衣柜？",
+      options: [
+        { t: "当天叠好归位，椅子只是椅子", s: 0 },
+        { t: "放个一两天，路过时顺手收了", s: 1 },
+        { t: "堆成一座小山，穿的时候直接从山上取", s: 2 },
+        { t: "椅子已经失去坐的功能，它现在是衣柜二号", s: 3 }
+      ]
+    },
+    {
+      scene: "日常场景",
+      title: "你立下的「今晚早睡 / 明天运动」计划，执行情况如何？",
+      options: [
+        { t: "说到做到，计划就是用来完成的", s: 0 },
+        { t: "十次能成六七次，偶尔给自己放个假", s: 1 },
+        { t: "计划天天立，执行永远从明天开始", s: 2 },
+        { t: "Flag 立得比谁都响，倒得比谁都快", s: 3 }
+      ]
+    },
+    {
+      scene: "学习场景",
+      title: "买回来的书 / 报的网课，你的打开进度通常是？",
+      options: [
+        { t: "按计划推进，买了就是要学完的", s: 0 },
+        { t: "开了个头，进度不快但一直在动", s: 1 },
+        { t: "收藏即学会，进度条长期停在 5%", s: 2 },
+        { t: "课程都过期了，我还在「准备开始」阶段", s: 3 }
+      ]
+    },
+    {
+      scene: "工作场景",
+      title: "明天有个重要的会 / 截止日，今晚的你通常在干嘛？",
+      options: [
+        { t: "材料早备好了，安心刷会儿手机早点睡", s: 0 },
+        { t: "临睡前再检查一遍，心里有底", s: 1 },
+        { t: "正在熬夜补材料，键盘敲得飞起", s: 2 },
+        { t: "在搜索「如何一晚上做完一周的活」", s: 3 }
+      ]
+    }
+  ];
+
+  var LEVELS = [
+    {
+      max: 25, name: "闪电行动派",
+      tagline: "想都是问题，做才是答案——这句话像是为你写的。",
+      desc: "你的字典里几乎没有「等会儿」这个词：任务一到手就拆解、排期、动手，截止日期对你来说只是个形式。在别人还在做心理建设的时候，你已经交完第一版了。偶尔的拖延对你只是换气，不是常态。",
+      shine: "执行力就是你的超能力。靠谱、守时、交付稳定，队友和领导把重要的事交给你时，心里是踏实的。",
+      tip: "别把自己绷得太紧：不是每件事都值得立刻做到 100 分。学会区分「现在必须做」和「其实可以等」，把闪电留给真正重要的事。"
+    },
+    {
+      max: 50, name: "间歇性拖延",
+      tagline: "状态好的时候嘎嘎快，没状态的时候……先躺会儿。",
+      desc: "你不是不做事，你是看状态做事：感兴趣的、擅长的，一口气干完；枯燥的、麻烦的，先放一放，等「感觉对了」再说。大多数时候你都能在截止前稳稳落地，偶尔也会上演一出深夜赶工的小插曲。",
+      shine: "你很懂自己的节奏，启动之后效率其实很高，而且弹性大、不容易被计划绑死，恢复能力也不错。",
+      tip: "对付没状态有个小 trick：先做 5 分钟版——打开文档、写个标题、列三行提纲。很多时候，开始了就不想停了。"
+    },
+    {
+      max: 75, name: "重度拖延患者",
+      tagline: "不到最后一刻，生产力坚决不出山。",
+      desc: "「明天再说」是你的口头禅，截止日期是你的第一生产力。任务在手里要先「孵化」几天，等压力攒够了才一次性爆发——别说，爆发起来质量还经常不差。只是每次赶工后的疲惫和自责，也是真的。",
+      shine: "你的抗压和临场爆发力是被拖延练出来的：时间越紧，脑子转得越快，关键时刻很少掉链子。",
+      tip: "别指望一次改掉，先把大任务切成「小到不好意思拒绝」的块：今天只做第一小块。deadline 也可以自己造——提前两天设一个假截止，亲测有效。"
+    },
+    {
+      max: 100, name: "拖延症本症",
+      tagline: "如果拖延有段位，你已经是天花板本板了。",
+      desc: "恭喜，你测出了隐藏款：事情不到火烧眉毛绝不动手，动手前还要先刷会儿手机「调整状态」。你的收藏夹、待办清单和「下次一定」一起，构成了庞大的平行宇宙——那里的你，什么都做完了。",
+      shine: "心态是真好，天大的事也能先睡个觉再说；而且你的创意常在最后关头迸发，绝境灵感这一块，你没输过。",
+      tip: "先别想着「治好」，从一件最小的事开始：现在，立刻，把那件拖了最久的小事做掉，只做这一件。完成感会上瘾的，它比自责好用得多。"
+    }
+  ];
+
+  var gateScreen = document.getElementById("screen-gate");
+  var quizScreen = document.getElementById("screen-quiz");
+  var resultScreen = document.getElementById("screen-result");
+  var codeInput = document.getElementById("code-input");
+  var gateError = document.getElementById("gate-error");
+  var gateCard = document.getElementById("gate-card");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+  function store(){ try { return window.localStorage; } catch(e){ return null; } }
+  function isUnlocked(){
+    var s = store(); if(!s) return false;
+    try { return s.getItem(LS_KEY) === "1"; } catch(e){ return false; }
+  }
+  function markUnlocked(){
+    var s = store(); if(!s) return;
+    try { s.setItem(LS_KEY, "1"); } catch(e){}
+  }
+  function show(screen){
+    gateScreen.classList.add("hidden");
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    screen.classList.remove("hidden");
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- 口令 ---------- */
+  function tryEnter(){
+    var v = (codeInput.value || "").trim();
+    if (v === CODE){
+      gateError.classList.remove("show");
+      markUnlocked();
+      startQuiz();
+    } else {
+      gateError.classList.add("show");
+      gateCard.classList.remove("shake");
+      void gateCard.offsetWidth;
+      gateCard.classList.add("shake");
+      codeInput.select();
+    }
+  }
+  document.getElementById("gate-btn").addEventListener("click", tryEnter);
+  codeInput.addEventListener("keydown", function(e){ if(e.key === "Enter") tryEnter(); });
+  codeInput.addEventListener("input", function(){ gateError.classList.remove("show"); });
+
+  /* ---------- 答题 ---------- */
+  var current = 0;
+  var answers = [];
+  var qCount = document.getElementById("q-count");
+  var barFill = document.getElementById("bar-fill");
+  var qScene = document.getElementById("q-scene");
+  var qTitle = document.getElementById("q-title");
+  var optionsEl = document.getElementById("options");
+  var backBtn = document.getElementById("back-btn");
+  var advancing = false;
+
+  function startQuiz(){
+    current = 0;
+    answers = [];
+    show(quizScreen);
+    renderQuestion();
+  }
+  function renderQuestion(){
+    var q = QUESTIONS[current];
+    qCount.textContent = "第 " + (current + 1) + " / " + QUESTIONS.length + " 题";
+    barFill.style.width = (current / QUESTIONS.length * 100) + "%";
+    qScene.textContent = q.scene;
+    qTitle.textContent = q.title;
+    optionsEl.innerHTML = "";
+    var letters = ["A","B","C","D"];
+    q.options.forEach(function(opt, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (answers[current] === idx ? " picked" : "");
+      var letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = letters[idx];
+      var txt = document.createElement("span");
+      txt.textContent = opt.t;
+      b.appendChild(letter);
+      b.appendChild(txt);
+      b.addEventListener("click", function(){
+        if (advancing) return;
+        advancing = true;
+        answers[current] = idx;
+        var all = optionsEl.querySelectorAll(".opt");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("picked");
+        b.classList.add("picked");
+        setTimeout(function(){
+          advancing = false;
+          if (current < QUESTIONS.length - 1){
+            current++;
+            renderQuestion();
+          } else {
+            barFill.style.width = "100%";
+            showResult();
+          }
+        }, 220);
+      });
+      optionsEl.appendChild(b);
+    });
+    backBtn.disabled = current === 0;
+  }
+  backBtn.addEventListener("click", function(){
+    if (current > 0){ current--; renderQuestion(); }
+  });
+
+  /* ---------- 结果 ---------- */
+  var lastScore = 0, lastLevel = null;
+  function calcScore(){
+    var total = 0;
+    for (var i = 0; i < QUESTIONS.length; i++){
+      var a = answers[i];
+      total += (a == null ? 0 : QUESTIONS[i].options[a].s);
+    }
+    return Math.round(total / (QUESTIONS.length * 3) * 100);
+  }
+  function levelFor(score){
+    for (var i = 0; i < LEVELS.length; i++){
+      if (score <= LEVELS[i].max) return LEVELS[i];
+    }
+    return LEVELS[LEVELS.length - 1];
+  }
+  function showResult(){
+    lastScore = calcScore();
+    lastLevel = levelFor(lastScore);
+    document.getElementById("r-score").textContent = lastScore;
+    document.getElementById("r-level").textContent = lastLevel.name;
+    document.getElementById("r-tagline").textContent = lastLevel.tagline;
+    document.getElementById("r-desc").textContent = lastLevel.desc;
+    document.getElementById("r-shine").textContent = lastLevel.shine;
+    document.getElementById("r-tip").textContent = lastLevel.tip;
+    document.getElementById("meter-dot").style.left = lastScore + "%";
+    show(resultScreen);
+  }
+  document.getElementById("retest-btn").addEventListener("click", startQuiz);
+
+  /* ---------- 复制分享文案 ---------- */
+  document.getElementById("copy-btn").addEventListener("click", function(){
+    var text = "我的拖延指数是" + lastScore + "分，" + lastLevel.name + "！你呢？👉 " + SHARE_URL;
+    function done(){ toast("分享文案已复制，去粘贴给朋友吧"); }
+    function fail(){ toast("复制失败，请长按文案手动复制"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text) ? done() : fail(); });
+    } else {
+      fallbackCopy(text) ? done() : fail();
+    }
+  });
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  /* ---------- 结果卡片图 ---------- */
+  document.getElementById("card-btn").addEventListener("click", function(){
+    try { drawCard(); }
+    catch(e){ toast("生成失败，请截图保存结果页"); }
+  });
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+    var lines = [], line = "";
+    for (var i = 0; i < text.length; i++){
+      var test = line + text[i];
+      if (ctx.measureText(test).width > maxWidth && line){
+        lines.push(line); line = text[i];
+        if (lines.length >= maxLines) break;
+      } else { line = test; }
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    lines.forEach(function(l, idx){ ctx.fillText(l, x, y + idx * lineHeight); });
+    return lines.length;
+  }
+  function drawCard(){
+    var W = 750, H = 1080;
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var bg = dark ? "#0b1f1d" : "#eef7f5";
+    var cardBg = dark ? "#122b28" : "#ffffff";
+    var ink = dark ? "#e6f4f1" : "#12312e";
+    var ink2 = dark ? "#a7c8c2" : "#4a6a66";
+    var teal = dark ? "#2dd4bf" : "#0f766e";
+    var line = dark ? "#1f423d" : "#d7ebe7";
+
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = dark ? "rgba(45,212,191,.08)" : "rgba(13,148,136,.08)";
+    ctx.lineWidth = 1;
+    for (var gx = 0; gx <= W; gx += 37){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (var gy = 0; gy <= H; gy += 37){ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+    var cx = 45, cy = 55, cw = W - 90, ch = H - 110;
+    ctx.fillStyle = cardBg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx, cy, cw, ch, 28); else ctx.rect(cx, cy, cw, ch);
+    ctx.fill();
+    ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = teal;
+    ctx.font = "700 26px sans-serif";
+    ctx.fillText("拖 延 症 指 数 测 试", W/2, cy + 78);
+
+    ctx.fillStyle = teal;
+    ctx.font = "800 190px sans-serif";
+    ctx.fillText(String(lastScore), W/2, cy + 300);
+    ctx.fillStyle = ink2;
+    ctx.font = "600 30px sans-serif";
+    ctx.fillText("分 / 满分 100", W/2, cy + 352);
+
+    ctx.fillStyle = ink;
+    ctx.font = "800 56px sans-serif";
+    ctx.fillText(lastLevel.name, W/2, cy + 448);
+
+    ctx.fillStyle = ink2;
+    ctx.font = "400 29px sans-serif";
+    wrapText(ctx, lastLevel.tagline, W/2, cy + 505, cw - 110, 44, 2);
+
+    ctx.strokeStyle = line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx + 60, cy + 570); ctx.lineTo(cx + cw - 60, cy + 570); ctx.stroke();
+
+    ctx.fillStyle = ink;
+    ctx.font = "400 28px sans-serif";
+    ctx.textAlign = "left";
+    wrapText(ctx, lastLevel.desc, cx + 60, cy + 632, cw - 120, 46, 6);
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = teal;
+    ctx.font = "700 26px sans-serif";
+    ctx.fillText("你呢？测测你的拖延指数", W/2, H - cy - 108);
+    ctx.fillStyle = ink2;
+    ctx.font = "400 22px sans-serif";
+    ctx.fillText("仅供娱乐 · 非专业评估", W/2, H - cy - 62);
+
+    var url = canvas.toDataURL("image/png");
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "拖延症指数测试-" + lastScore + "分.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast("结果卡片已生成，正在下载");
+  }
+
+  /* ---------- 初始化 ---------- */
+  if (isUnlocked()){
+    startQuiz();
+  } else {
+    show(gateScreen);
+    setTimeout(function(){ try{ codeInput.focus(); }catch(e){} }, 300);
+  }
+})();
+</script>
+</body>
+</html>
